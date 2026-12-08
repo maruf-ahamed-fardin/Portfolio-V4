@@ -10,7 +10,7 @@ import '../styles.css';
 
 export const metadata = {
   title: 'Khalid Saifullah — Software Engineer',
-  description: 'Khalid Saifullah — software engineer and founder of KS Devware. Full-stack web and mobile apps, UI/UX, from Dhaka, Bangladesh.',
+  description: 'Khalid Saifullah — founder of SeloraX and full-stack software engineer. AI agents, commerce, web and mobile apps, from Dhaka, Bangladesh.',
 };
 
 export const viewport = {
@@ -22,7 +22,8 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>{children}</body>
+      {/* browser extensions (e.g. ColorZilla) add attributes to <body> before React loads */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

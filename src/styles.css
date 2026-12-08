@@ -840,3 +840,55 @@ a.resume {
 a.resume {
   color: var(--ink);
 }
+
+/* ---------- opening scene ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  transition: opacity 0.9s var(--ease);
+}
+.intro.out {
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-cover {
+  position: absolute;
+  inset: 0;
+  background: #09090a;
+  opacity: 1;
+}
+.intro-skip {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(2rem + env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 10, 11, 0.55);
+  color: var(--ink);
+  font-size: 0.95rem;
+  transition: background 0.3s var(--ease), color 0.3s;
+}
+.intro-skip:hover,
+.intro-skip:focus-visible {
+  background: #f2f2f3;
+  color: #0a0a0b;
+  outline: none;
+}
+.intro-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.intro-bar i {
+  display: block;
+  height: 100%;
+  background: #ededef;
+  transform-origin: left;
+  transform: scaleX(0);
+}

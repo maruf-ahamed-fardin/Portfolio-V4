@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { clamp, smooth } from './store.js';
+import { JOURNEY } from './content.js';
+
+// rooms after the corridor move back 15 units for every doorway beyond the first three
+const DJ = (JOURNEY.length - 3) * 15;
 
 /* World layout — every room lives somewhere along -Z */
 export const FLOOR = -2.2;
@@ -14,9 +18,9 @@ export const L = {
   ],
   skills: new THREE.Vector3(0, 1, -164),
   towers: -196,
-  arches: [-221, -236, -251],
-  certs: new THREE.Vector3(0, 0.55, -281),
-  moon: new THREE.Vector3(0, 3.5, -366),
+  arches: JOURNEY.map((_, i) => -221 - i * 15),
+  certs: new THREE.Vector3(0, 0.55, -281 - DJ),
+  moon: new THREE.Vector3(0, 3.5, -366 - DJ),
 };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -38,12 +42,13 @@ export function buildTimeline(mobile) {
   if (mobile) add('numbers', V(0, 2.2, -179), V(0, 0.6, -196), 1.1, 1.5);
   else add('numbers', V(0, 1.7, -181), V(0, 2.3, -196), 1.1, 1.5);
   L.arches.forEach((z, i) => {
-    if (mobile) add(`journey${i}`, V(0, 0.5, z + 9.5), V(0, -0.9, z - 12), 0.85, i === 2 ? 1.4 : 1.0, V(0, 0, -1.2));
-    else add(`journey${i}`, V(0, 0.5, z + 8.8), V(-2.1, 0.7, z - 12), 0.85, i === 2 ? 1.4 : 1.0, V(0, 0, -1.2));
+    if (mobile) add(`journey${i}`, V(0, 0.5, z + 9.5), V(0, -0.9, z - 12), 0.85, i === L.arches.length - 1 ? 1.4 : 1.0, V(0, 0, -1.2));
+    else add(`journey${i}`, V(0, 0.5, z + 8.8), V(-2.1, 0.7, z - 12), 0.85, i === L.arches.length - 1 ? 1.4 : 1.0, V(0, 0, -1.2));
   });
-  add('certs', V(0, 1.8, mobile ? -264.5 : -268), V(0, mobile ? 2.6 : 2.15, -281), 1.3, 1.7, V(0, 0, -0.6));
-  if (mobile) add('contact', V(0, 0.6, -298), V(0, 3.6, -336), 1.1, 0, V(0, 0.3, -2.2));
-  else add('contact', V(0, 0.6, -298), V(2.5, 2.6, -336), 1.1, 0, V(0, 0.3, -2.2));
+  const cz = L.certs.z;
+  add('certs', V(0, 1.8, cz + (mobile ? 16.5 : 13)), V(0, mobile ? 2.6 : 2.15, cz), 1.3, 1.7, V(0, 0, -0.6));
+  if (mobile) add('contact', V(0, 0.6, cz - 17), V(0, 3.6, cz - 55), 1.1, 0, V(0, 0.3, -2.2));
+  else add('contact', V(0, 0.6, cz - 17), V(2.5, 2.6, cz - 55), 1.1, 0, V(0, 0.3, -2.2));
 
   // normalise into 0..1 segments
   let acc = 0;

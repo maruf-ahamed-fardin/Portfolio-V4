@@ -7,6 +7,7 @@ import { buildTimeline } from '../timeline.js';
 import { initScroll, getScroll } from '../lib/scroll.js';
 import Overlay from '../ui/Overlay.jsx';
 import Cursor from '../ui/Cursor.jsx';
+import Intro from '../ui/Intro.jsx';
 
 // WebGL only exists in the browser: the 3D scene is never rendered on the server.
 const Scene = dynamic(() => import('./Scene.jsx'), { ssr: false });
@@ -72,6 +73,7 @@ export default function App() {
     <div id="root" ref={rootRef}>
       <div className="stage">{fonts && <Scene eventSource={rootRef} />}</div>
       <Overlay ready={ready} tl={TL} />
+      <Intro />
       <Cursor />
       <div className="spacer" style={{ height: `${TL.total * UNIT_VH}vh` }} />
     </div>

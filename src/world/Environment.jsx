@@ -3,13 +3,17 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MeshReflectorMaterial } from '@react-three/drei';
 import { store } from '../store.js';
-import { FLOOR } from '../timeline.js';
+import { FLOOR, L } from '../timeline.js';
+
+// floor and dust reach from the start to just past the moon
+const FAR = L.moon.z - 25;
+const DUST_SPAN = 12 - (L.moon.z + 42);
 
 export function Floor() {
   const mobile = store.mobile;
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR, -183]}>
-      <planeGeometry args={[140, 416]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR, (25 + FAR) / 2]}>
+      <planeGeometry args={[140, 25 - FAR]} />
       {mobile ? (
         <meshStandardMaterial color="#0b0b0c" metalness={0.85} roughness={0.42} />
       ) : (
@@ -51,13 +55,13 @@ void main(){ float d = length(gl_PointCoord-0.5); gl_FragColor = vec4(vec3(1.0),
 export function Dust() {
   const { gl } = useThree();
   const geo = useMemo(() => {
-    const N = store.mobile ? 2500 : 4700;
+    const N = Math.round(((store.mobile ? 2200 : 4200) * DUST_SPAN) / 300);
     const p = new Float32Array(N * 3);
     const r = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       p[i * 3] = (Math.random() - 0.5) * 30;
       p[i * 3 + 1] = FLOOR + Math.random() * 11;
-      p[i * 3 + 2] = 12 - Math.random() * 336;
+      p[i * 3 + 2] = 12 - Math.random() * DUST_SPAN;
       r[i] = Math.random();
     }
     const g = new THREE.BufferGeometry();

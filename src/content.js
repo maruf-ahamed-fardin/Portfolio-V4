@@ -3,8 +3,8 @@
 export const PROFILE = {
   name: 'Khalid Saifullah',
   first: 'KHALID',
-  role: 'Full-Stack Software Engineer',
-  roleAlt: 'SeloraX',
+  role: 'Founder, SeloraX',
+  roleAlt: 'Full-Stack Software Engineer',
   focus: 'Web · Mobile · AI',
   location: 'Dhaka, Bangladesh',
   email: 'khalideofficial@gmail.com',
@@ -30,10 +30,10 @@ export const SKILLS = Object.entries(GROUPS).flatMap(([g, ws]) => ws.map((w) => 
 
 export const PROJECTS = [
   {
-    tag: 'Now · AI agents',
+    tag: 'Founder · Since 2024',
     title: 'SeloraX',
     em: 'Agents',
-    desc: 'Currently on the SeloraX team: AI voice agents for phone calls, XChat AI agents for WhatsApp, Messenger and Instagram, and a commerce OS, used by 700+ businesses in Bangladesh, in Bangla and English.',
+    desc: 'Founded SeloraX in 2024: AI voice agents for phone calls, XChat AI agents for WhatsApp, Messenger and Instagram, and a commerce OS, used by 700+ businesses in Bangladesh, in Bangla and English.',
     stack: ['AI agents', 'Voice', 'XChat', 'Commerce'],
   },
   {
@@ -73,15 +73,21 @@ export const STATS = [
   { label: 'GitHub followers', value: 353, suffix: '', h: 2.8 },
 ];
 
+// Every role, oldest first. The corridor builds one doorway per entry.
 export const JOURNEY = [
-  { year: '2021', role: 'Founder', place: 'KS Devware', note: 'Since Mar 2021 · Apps for clients, small to large scale' },
+  { year: '2020', role: 'Web Developer', place: 'Ganlax Group', note: 'May 2020 · Custom WordPress themes, SEO and site upkeep' },
+  { year: '2020', role: 'Trainer & Full-Stack Developer', place: 'FN Softwares & Institute', note: 'Aug 2020 · 500+ students trained · eSomaz, 20K+ users' },
+  { year: '2021', role: 'Founder', place: 'KS Devware', note: 'Mar 2021 · Revenue-generating apps, small to large scale' },
+  { year: '2021', role: 'Senior Lead Full-Stack Developer', place: 'OpticEngine', note: 'Jun — Oct 2021 · React, Node.js and React Native apps, Figma mockups' },
+  { year: '2022', role: 'Founder', place: 'WorksLee', note: 'Jan 2022 · Peer-to-peer marketplace for part-time handy work' },
   { year: '2022', role: 'Senior Frontend Developer & UI/UX', place: 'Health Hero, Inc', note: 'Sep 2022 · 2.5M steps tracked weekly · +35% engagement' },
-  { year: 'Now', role: 'Full-Stack Software Engineer', place: 'SeloraX', note: 'Present · AI voice agents, XChat and commerce for 700+ businesses' },
+  { year: '2022', role: 'Senior App Developer', place: 'Egoo Technologies', note: 'Dec 2022 · Rider & driver apps, admin portal, serverless backend' },
+  { year: '2024', role: 'Founder', place: 'SeloraX', note: '2024 — Present · AI voice agents, XChat and commerce for 700+ businesses' },
 ];
 
 // Companies and clients, shown as the orbiting cards: [company, role]
 export const CERTS = [
-  ['SeloraX', 'Full-Stack Software Engineer'],
+  ['SeloraX', 'Founder'],
   ['Health Hero, Inc', 'Senior Frontend & UI/UX'],
   ['Egoo Technologies', 'Senior App Developer'],
   ['OpticEngine', 'Senior Lead Full-Stack Developer'],

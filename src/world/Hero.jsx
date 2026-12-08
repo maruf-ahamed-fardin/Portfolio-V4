@@ -137,11 +137,11 @@ export default function Hero() {
     const timeout = new Promise((r) => setTimeout(r, 2500));
     Promise.race([Promise.all([document.fonts.load(font), document.fonts.load('400 40px "Instrument Serif"'), document.fonts.load('500 20px "JetBrains Mono"')]), timeout]).then(() => {
       if (!alive) return;
-      const N = store.mobile ? 9000 : 22000;
+      const N = store.mobile ? 11000 : 26000;
       const norm = measure('PORTFOLIO', font);
       const A = sampleWord('PORTFOLIO', N, norm, font);
-      const B = sampleWord('KHALID', N, norm, font);
-      wordRatio.v = measure('KHALID', font) / norm;
+      const B = sampleWord('KHALID SAIFULLAH', N, norm, font);
+      wordRatio.v = measure('KHALID SAIFULLAH', font) / norm;
       const R = new Float32Array(N * 3);
       const rnd = new Float32Array(N);
       for (let i = 0; i < N; i++) {
@@ -246,12 +246,11 @@ export default function Hero() {
   useFrame((state, dt) => {
     if (!data) return;
     const tl = store.tl;
+    // The opening film (ui/Intro.jsx) owns the intro now: the hero waits behind it, already settled.
+    store.introT = 7;
     if (!store.introDone) {
-      store.introT += Math.min(dt, 0.05) * (store.reduced ? 3 : 1);
-      if (store.introT > 6.7) {
-        store.introDone = true;
-        store.onIntroDone?.();
-      }
+      rootRef.current.visible = false; // it draws over everything, so keep it out of the opening scene
+      return;
     }
     const t = store.introT;
     const time = state.clock.elapsedTime;

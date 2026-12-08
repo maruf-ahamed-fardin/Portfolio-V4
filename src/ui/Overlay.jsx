@@ -82,7 +82,7 @@ export default function Overlay({ ready, tl }) {
     if (el && !panels.current.includes(el)) panels.current.push(el);
   };
   const P = (key, shot, className, children, fade) => (
-    <section ref={reg} data-shot={shot} data-key={key} data-fade={fade} className={`pnl ${className}`}>
+    <section key={key} ref={reg} data-shot={shot} data-key={key} data-fade={fade} className={`pnl ${className}`}>
       {children}
     </section>
   );
@@ -120,7 +120,7 @@ export default function Overlay({ ready, tl }) {
         <>
           <span className="mono dim kicker">(01) — Enter</span>
           <p className="lead">
-            <Words text="Full-stack *engineer* and founder. Today I build *AI* agents and commerce at *SeloraX.*" />
+            <Words text="Full-stack *engineer,* founder of *SeloraX.* Since 2024 we build *AI* agents and commerce for *Bangladesh.*" />
           </p>
           <div className="stats">
             <div>
@@ -236,8 +236,8 @@ export default function Overlay({ ready, tl }) {
           <div className="honors">
             <div>
               <span className="hn-star">✦</span>
-              <span className="hn-big">Engineer, SeloraX</span>
-              <span className="mono dim">Now · AI voice, chat &amp; commerce</span>
+              <span className="hn-big">Founder, SeloraX</span>
+              <span className="mono dim">Since 2024 · AI voice, chat &amp; commerce</span>
             </div>
             <div>
               <span className="hn-star">✦</span>
@@ -256,7 +256,7 @@ export default function Overlay({ ready, tl }) {
           I[`journey${i}`],
           'pnl-journey',
           <>
-            <span className="mono dim">(05) The Journey — 0{i + 1}</span>
+            <span className="mono dim">(05) The Journey — {String(i + 1).padStart(2, '0')}</span>
             <div className="jy-year">
               {j.year.split('').map((c, k) => (
                 <span key={k} className="jy-d">

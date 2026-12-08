@@ -17,7 +17,7 @@ function Arch({ z, i }) {
     const k = d > 0 ? THREE.MathUtils.clamp(1 - (d - 4) / 14, 0.25, 1) : THREE.MathUtils.clamp(1 + d / 3, 0, 1);
     const c = 0.35 + k * 1.15;
     glow.current.forEach((m) => m.color.setScalar(c));
-    ref.current.rotation.z = Math.sin(s.clock.elapsedTime * 0.2 + i) * 0.015 + (i - 1) * 0.04;
+    ref.current.rotation.z = Math.sin(s.clock.elapsedTime * 0.2 + i) * 0.015 + ((i % 3) - 1) * 0.04;
   });
   const mats = [];
   glow.current = mats;

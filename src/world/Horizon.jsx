@@ -37,13 +37,13 @@ export default function Horizon() {
       }),
     []
   );
-  const moon = useMemo(() => (store.mobile ? new THREE.Vector3(0, 16, -366) : new THREE.Vector3(20, 9, -366)), []);
+  const moon = useMemo(() => (store.mobile ? new THREE.Vector3(0, 16, L.moon.z) : new THREE.Vector3(20, 9, L.moon.z)), []);
   const glowRef = useRef();
   const streakRef = useRef();
   useFrame((s) => {
-    root.current.visible = s.camera.position.z < -261;
+    root.current.visible = s.camera.position.z < L.certs.z + 20;
     if (!root.current.visible) return;
-    const f = THREE.MathUtils.clamp((-s.camera.position.z - 238) / 18, 0, 1);
+    const f = THREE.MathUtils.clamp((L.certs.z + 7 - s.camera.position.z) / 18, 0, 1);
     mat.uniforms.uFade.value = f;
     root.current.children[0].visible = f > 0.01;
     glowRef.current.opacity = 0.2 * f;
@@ -65,7 +65,7 @@ export default function Horizon() {
         <planeGeometry args={[240, 1.4]} />
         <meshBasicMaterial ref={streakRef} map={glowTexture()} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
       </mesh>
-      <directionalLight position={[0, 6, -356]} intensity={1.2} color="#e8e8f0" />
+      <directionalLight position={[0, 6, L.moon.z + 10]} intensity={1.2} color="#e8e8f0" />
     </group>
   );
 }

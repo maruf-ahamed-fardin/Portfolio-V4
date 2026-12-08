@@ -6,6 +6,7 @@ import { BlendFunction } from 'postprocessing';
 import { store } from '../store.js';
 import { sample } from '../timeline.js';
 import Hero from './Hero.jsx';
+import Room from './Room.jsx';
 import Gate from './Gate.jsx';
 import Gallery from './Gallery.jsx';
 import Constellation from './Constellation.jsx';
@@ -21,6 +22,7 @@ function CameraRig() {
   const Lk = useMemo(() => new THREE.Vector3(), []);
   const roll = useMemo(() => ({ v: 0 }), []);
   useFrame((_, dt) => {
+    if (!store.introDone && store.intro.started) return; // the opening scene is flying the camera
     const d = Math.min(dt, 0.05);
     store.off += (store.target - store.off) * (1 - Math.exp(-d * 4.2));
     store.smouse.x += (store.mouse.x - store.smouse.x) * (1 - Math.exp(-d * 3));
@@ -50,6 +52,7 @@ export default function World() {
       <CameraRig />
       <Suspense fallback={null}>
         <Hero />
+        <Room />
       </Suspense>
       <Gate />
       <Gallery />
