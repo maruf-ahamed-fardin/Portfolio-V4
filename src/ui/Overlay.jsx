@@ -120,7 +120,7 @@ export default function Overlay({ ready, tl }) {
         <>
           <span className="mono dim kicker">(01) — Enter</span>
           <p className="lead">
-            <Words text="Software engineer turned *entrepreneur.* I build web and mobile products, and the *businesses* around *them.*" />
+            <Words text="Full-stack *engineer* and founder. Today I build *AI* agents and commerce at *SeloraX.*" />
           </p>
           <div className="stats">
             <div>
@@ -131,15 +131,15 @@ export default function Overlay({ ready, tl }) {
             </div>
             <div>
               <b>
-                <Count to={29} on={onSet.about} />
+                <Count to={7016} on={onSet.about} />
               </b>
-              <span className="mono dim">Projects shipped</span>
+              <span className="mono dim">Contributions, last year</span>
             </div>
             <div>
               <b>
-                <Count to={20} on={onSet.about} />K+
+                <Count to={500} on={onSet.about} />+
               </b>
-              <span className="mono dim">Users on eSomaz</span>
+              <span className="mono dim">Students trained</span>
             </div>
           </div>
         </>
@@ -236,13 +236,13 @@ export default function Overlay({ ready, tl }) {
           <div className="honors">
             <div>
               <span className="hn-star">✦</span>
-              <span className="hn-big">Founder, KS Devware</span>
-              <span className="mono dim">2021 — Present · Software studio</span>
+              <span className="hn-big">Engineer, SeloraX</span>
+              <span className="mono dim">Now · AI voice, chat &amp; commerce</span>
             </div>
             <div>
               <span className="hn-star">✦</span>
-              <span className="hn-big">Founder, WorksLee</span>
-              <span className="mono dim">2022 — Present · Peer-to-peer marketplace</span>
+              <span className="hn-big">Founder, KS Devware</span>
+              <span className="mono dim">Since 2021 · Software studio</span>
             </div>
           </div>
         </>,

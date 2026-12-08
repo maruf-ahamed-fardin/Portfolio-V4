@@ -20,54 +20,98 @@ function header(g, left, right) {
   g.textAlign = 'left';
 }
 
-// Health Hero: weekly step tracker
-function drawSteps(g, t) {
-  header(g, 'STEP  TRACKER', '● LIVE');
-  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  const base = [0.55, 0.72, 0.48, 0.86, 0.64, 0.95, 0.4];
-  const px = 48, top = 140, bh = 380, gap = 14;
-  const bw = (SW - px * 2 - gap * 6) / 7;
-  const grow = Math.min(1, (t % 7) / 1.6);
-  const e = 1 - Math.pow(1 - grow, 3);
-  const active = Math.floor(t * 0.8) % 7;
-  for (let i = 0; i < 7; i++) {
-    const h = bh * base[i] * e;
-    const x = px + i * (bw + gap);
-    g.fillStyle = 'rgba(255,255,255,.06)';
-    g.fillRect(x, top, bw, bh);
-    g.fillStyle = i === active ? '#f2f2f4' : 'rgba(255,255,255,.32)';
-    g.fillRect(x, top + bh - h, bw, h);
-    g.font = '500 14px "JetBrains Mono"';
-    g.fillStyle = 'rgba(255,255,255,.4)';
-    g.textAlign = 'center';
-    g.fillText(days[i], x + bw / 2, top + bh + 30);
+// SeloraX: AI agent on a call and in the chat inbox
+function drawAgents(g, t) {
+  header(g, 'SELORAX  AGENTS', '● LIVE');
+  // voice waveform
+  g.fillStyle = 'rgba(255,255,255,.45)';
+  g.font = '500 13px "JetBrains Mono"';
+  g.fillText('VOICE · INBOUND CALL', 48, 130);
+  const bars = 36, bw = (SW - 96) / bars;
+  for (let i = 0; i < bars; i++) {
+    const a = Math.abs(Math.sin(i * 0.55 + t * 3.1) * Math.cos(i * 0.21 - t * 1.7));
+    const h = 8 + a * 90;
+    g.fillStyle = `rgba(255,255,255,${0.25 + a * 0.7})`;
+    g.fillRect(48 + i * bw + 2, 215 - h / 2, bw - 4, h);
   }
-  // goal ring
-  const cx = SW / 2, cy = 735, r = 74;
-  const v = 0.82 * e;
-  g.lineWidth = 8;
-  g.strokeStyle = 'rgba(255,255,255,.08)';
-  g.beginPath();
-  g.arc(cx, cy, r, 0, Math.PI * 2);
-  g.stroke();
-  g.strokeStyle = '#f2f2f4';
-  g.lineCap = 'round';
-  g.beginPath();
-  g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + v * Math.PI * 2);
-  g.stroke();
+  // chat bubbles, appearing one by one
+  const msgs = [
+    [0, 'Order kobe ashbe?'],
+    [1, 'Tomorrow, via Pathao.'],
+    [0, 'COD possible?'],
+    [1, 'Yes. Order confirmed ✓'],
+  ];
+  const shown = Math.floor((t % 8) / 1.4) + 1;
+  g.font = '400 22px "Inter Tight"';
+  msgs.slice(0, Math.min(shown, msgs.length)).forEach(([me, txt], i) => {
+    const y = 320 + i * 92;
+    const w = g.measureText(txt).width + 44;
+    const x = me ? SW - 48 - w : 48;
+    g.fillStyle = me ? '#f2f2f4' : '#17171a';
+    g.fillRect(x, y, w, 58);
+    g.fillStyle = me ? '#0b0b0c' : 'rgba(255,255,255,.85)';
+    g.fillText(txt, x + 22, y + 37);
+  });
+  g.font = '300 50px "Inter Tight"';
   g.fillStyle = '#fff';
-  g.font = '300 46px "Inter Tight"';
-  g.fillText((2.5 * e).toFixed(1) + 'M', cx, cy + 14);
+  g.textAlign = 'center';
+  g.fillText('700+', SW / 2, 790);
   g.font = '500 13px "JetBrains Mono"';
   g.fillStyle = 'rgba(255,255,255,.45)';
-  g.fillText('STEPS / WEEK', cx, cy + 40);
-  g.fillText('+35% ENGAGEMENT', cx, 860);
+  g.fillText('BUSINESSES · BANGLA & ENGLISH', SW / 2, 828);
   g.textAlign = 'left';
 }
 
-// Egoo: rider app, car moving along a route
+// KS Dekto: video call grid
+function drawCall(g, t) {
+  header(g, 'KS  DEKTO', 'CHANNEL #01');
+  const pad = 48, gap = 12, cw = (SW - pad * 2 - gap) / 2, ch = 170;
+  const speaker = Math.floor(t / 2.2) % 6;
+  for (let i = 0; i < 6; i++) {
+    const x = pad + (i % 2) * (cw + gap);
+    const y = 110 + Math.floor(i / 2) * (ch + gap);
+    g.fillStyle = '#141416';
+    g.fillRect(x, y, cw, ch);
+    // head + shoulders
+    g.fillStyle = 'rgba(255,255,255,.16)';
+    g.beginPath();
+    g.arc(x + cw / 2, y + 70, 26, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.ellipse(x + cw / 2, y + ch + 10, 58, 52, 0, Math.PI, 0);
+    g.fill();
+    if (i === speaker) {
+      g.strokeStyle = 'rgba(255,255,255,.9)';
+      g.lineWidth = 3;
+      g.strokeRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
+      const lvl = 0.4 + Math.abs(Math.sin(t * 9)) * 0.6;
+      for (let k = 0; k < 3; k++) {
+        g.fillStyle = '#fff';
+        const h = 6 + lvl * (k === 1 ? 16 : 10);
+        g.fillRect(x + 16 + k * 7, y + ch - 16 - h, 4, h);
+      }
+    }
+  }
+  // controls
+  const cy = 760;
+  [-90, 0, 90].forEach((dx, k) => {
+    g.fillStyle = k === 1 ? '#f2f2f4' : 'rgba(255,255,255,.12)';
+    g.beginPath();
+    g.arc(SW / 2 + dx, cy, 30, 0, Math.PI * 2);
+    g.fill();
+  });
+  g.fillStyle = '#0b0b0c';
+  g.fillRect(SW / 2 - 12, cy - 4, 24, 8);
+  g.font = '500 13px "JetBrains Mono"';
+  g.fillStyle = 'rgba(255,255,255,.45)';
+  g.textAlign = 'center';
+  g.fillText('VIDEO · AUDIO · AGORA RTC', SW / 2, 850);
+  g.textAlign = 'left';
+}
+
+// Uber clone: car moving along a route
 function drawRide(g, t) {
-  header(g, 'EGOO  RIDER', 'DRIVER APP');
+  header(g, 'UBER  CLONE', 'REACT NATIVE');
   const mx = 48, my = 110, mw = SW - 96, mh = 560;
   g.fillStyle = '#111113';
   g.fillRect(mx, my, mw, mh);
@@ -134,58 +178,106 @@ function drawRide(g, t) {
   g.fillText('driver on the way', 48, 806);
   g.font = '500 13px "JetBrains Mono"';
   g.fillStyle = 'rgba(255,255,255,.4)';
-  g.fillText('REACT NATIVE · SERVERLESS', 48, 860);
+  g.fillText('GOOGLE MAPS · DISTANCE MATRIX', 48, 860);
 }
 
-// eSomaz: social feed
-function drawFeed(g, t) {
-  header(g, 'eSOMAZ', '20K+ USERS');
-  const scroll = (t * 26) % 150;
-  g.save();
-  g.beginPath();
-  g.rect(0, 100, SW, 600);
-  g.clip();
-  for (let i = -1; i < 6; i++) {
-    const y = 110 + i * 150 - scroll + 150;
-    const n = (i + Math.floor((t * 26) / 150)) % 5;
-    g.fillStyle = '#121214';
-    g.fillRect(48, y, SW - 96, 130);
-    g.fillStyle = 'rgba(255,255,255,.75)';
-    g.beginPath();
-    g.arc(86, y + 38, 18, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = 'rgba(255,255,255,.5)';
-    g.fillRect(116, y + 28, 120 + ((n * 37) % 80), 8);
-    g.fillStyle = 'rgba(255,255,255,.18)';
-    g.fillRect(116, y + 44, 70, 6);
-    g.fillRect(70, y + 76, SW - 160 - ((n * 53) % 90), 7);
-    g.fillRect(70, y + 92, SW - 220 - ((n * 29) % 70), 7);
-    const liked = (n + Math.floor(t)) % 3 === 0;
-    g.fillStyle = liked ? '#fff' : 'rgba(255,255,255,.3)';
-    g.font = '500 14px "JetBrains Mono"';
-    g.fillText(`♥ ${120 + n * 47 + (liked ? 1 : 0)}`, 70, y + 120);
-  }
-  g.restore();
-  const fade = g.createLinearGradient(0, 640, 0, 700);
-  fade.addColorStop(0, 'rgba(11,11,12,0)');
-  fade.addColorStop(1, 'rgba(11,11,12,1)');
-  g.fillStyle = fade;
-  g.fillRect(0, 640, SW, 60);
-  // VS Code extension chip
-  g.strokeStyle = 'rgba(255,255,255,.25)';
-  g.lineWidth = 1.5;
-  g.strokeRect(48.5, 730.5, SW - 97, 70);
-  g.font = '500 15px "JetBrains Mono"';
-  g.fillStyle = 'rgba(255,255,255,.8)';
-  g.fillText('{ }  VS CODE EXTENSION', 72, 772);
-  g.font = 'italic 400 32px "Instrument Serif"';
-  g.fillStyle = 'rgba(255,255,255,.55)';
+// Uber Eats clone: restaurants, cart, checkout
+function drawEats(g, t) {
+  header(g, 'UBER  EATS', 'CLONE');
+  const items = ['Kacchi House', 'Burger Lab', 'Sushi Bar', 'Pizza Co'];
+  const pick = Math.floor(t / 1.8) % items.length;
+  items.forEach((name, i) => {
+    const y = 110 + i * 118;
+    g.fillStyle = '#141416';
+    g.fillRect(48, y, SW - 96, 100);
+    g.fillStyle = `rgba(255,255,255,${i === pick ? 0.55 : 0.14})`;
+    g.fillRect(48, y, 100, 100);
+    g.font = '400 24px "Inter Tight"';
+    g.fillStyle = i === pick ? '#fff' : 'rgba(255,255,255,.6)';
+    g.fillText(name, 168, y + 44);
+    g.font = '500 13px "JetBrains Mono"';
+    g.fillStyle = 'rgba(255,255,255,.4)';
+    g.fillText(`★ 4.${8 - i}  ·  ${20 + i * 5} MIN`, 168, y + 74);
+    if (i === pick) {
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.arc(SW - 84, y + 50, 16, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#0b0b0c';
+      g.fillRect(SW - 92, y + 48, 16, 4);
+      g.fillRect(SW - 86, y + 42, 4, 16);
+    }
+  });
+  // checkout button
+  const p = (t % 1.8) / 1.8;
+  g.fillStyle = '#f2f2f4';
+  g.fillRect(48, 640, SW - 96, 76);
+  g.fillStyle = 'rgba(11,11,12,.12)';
+  g.fillRect(48, 640, (SW - 96) * p, 76);
+  g.fillStyle = '#0b0b0c';
+  g.font = '500 22px "Inter Tight"';
   g.textAlign = 'center';
-  g.fillText('connecting programmers', SW / 2, 860);
+  g.fillText(`Checkout · ${pick + 1} item${pick ? 's' : ''}`, SW / 2, 686);
+  g.font = 'italic 400 32px "Instrument Serif"';
+  g.fillStyle = 'rgba(255,255,255,.6)';
+  g.fillText('paid with Stripe', SW / 2, 790);
+  g.font = '500 13px "JetBrains Mono"';
+  g.fillStyle = 'rgba(255,255,255,.4)';
+  g.fillText('YELP API · FIREBASE', SW / 2, 850);
   g.textAlign = 'left';
 }
 
-const DRAW = [drawSteps, drawRide, drawFeed];
+// Airbnb clone: map with price pins + listing card
+function drawStays(g, t) {
+  header(g, 'AIRBNB  CLONE', 'NEXT.JS');
+  const mx = 48, my = 110, mw = SW - 96, mh = 470;
+  g.fillStyle = '#111113';
+  g.fillRect(mx, my, mw, mh);
+  g.strokeStyle = 'rgba(255,255,255,.06)';
+  g.lineWidth = 1;
+  for (let k = 0; k < 12; k++) {
+    g.beginPath();
+    g.moveTo(mx, my + k * 40 + 10);
+    g.bezierCurveTo(mx + 120, my + k * 40 - 20, mx + 260, my + k * 40 + 40, mx + mw, my + k * 40);
+    g.stroke();
+  }
+  const pins = [[110, 170, 84], [300, 140, 120], [210, 300, 65], [350, 380, 99], [120, 420, 140]];
+  const act = Math.floor(t / 1.6) % pins.length;
+  pins.forEach(([x, y, price], i) => {
+    const on = i === act;
+    const lift = on ? Math.sin(Math.min(1, (t % 1.6) / 0.4) * Math.PI / 2) * 8 : 0;
+    g.font = '500 17px "JetBrains Mono"';
+    const label = `$${price}`;
+    const w = g.measureText(label).width + 26;
+    g.fillStyle = on ? '#f2f2f4' : '#1d1d20';
+    g.fillRect(mx + x - w / 2, my + y - 18 - lift, w, 36);
+    g.fillStyle = on ? '#0b0b0c' : 'rgba(255,255,255,.8)';
+    g.textAlign = 'center';
+    g.fillText(label, mx + x, my + y + 6 - lift);
+    g.textAlign = 'left';
+  });
+  // listing card
+  g.fillStyle = '#141416';
+  g.fillRect(48, 610, SW - 96, 150);
+  g.fillStyle = 'rgba(255,255,255,.22)';
+  g.fillRect(48, 610, 150, 150);
+  g.font = '400 24px "Inter Tight"';
+  g.fillStyle = '#fff';
+  g.fillText('Lakeside loft', 220, 660);
+  g.font = '500 13px "JetBrains Mono"';
+  g.fillStyle = 'rgba(255,255,255,.45)';
+  g.fillText('12 — 16 DEC · 2 GUESTS', 220, 694);
+  g.font = '300 30px "Inter Tight"';
+  g.fillStyle = '#f2f2f4';
+  g.fillText(`$${pins[act][2]} / night`, 220, 738);
+  g.font = 'italic 400 30px "Instrument Serif"';
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  g.textAlign = 'center';
+  g.fillText('search, dates, live map', SW / 2, 850);
+  g.textAlign = 'left';
+}
+
+const DRAW = [drawAgents, drawCall, drawRide, drawEats, drawStays];
 
 function Monolith({ i, pos }) {
   const root = useRef();
