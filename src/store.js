@@ -8,7 +8,7 @@ export const store = {
   ready: false, // fonts + sampling ready
   introT: 0, // seconds since intro start
   introDone: false,
-  intro: { t: 0, started: false, dur: 12.6 }, // the opening scene's clock (world/Room.jsx)
+  intro: { t: 0, started: false, dur: 9.6 }, // opening preloader clock (ui/Intro.jsx)
   onIntroDone: null,
   skillGroup: null,
   hover3d: false,
