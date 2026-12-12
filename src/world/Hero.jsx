@@ -246,7 +246,7 @@ export default function Hero() {
   useFrame((state, dt) => {
     if (!data) return;
     const tl = store.tl;
-    // The opening film (ui/Intro.jsx) owns the intro now: the hero waits behind it, already settled.
+    // The preloader (ui/Intro.jsx) covers the start: the hero waits behind it, already settled.
     store.introT = 7;
     if (!store.introDone) {
       rootRef.current.visible = false; // it draws over everything, so keep it out of the opening scene

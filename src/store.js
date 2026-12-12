@@ -8,7 +8,7 @@ export const store = {
   ready: false, // fonts + sampling ready
   introT: 0, // seconds since intro start
   introDone: false,
-  intro: { t: 0, started: false, dur: 9.6 }, // opening preloader clock (ui/Intro.jsx)
+  sceneReady: false, // WebGL scene has rendered its first frame (read by ui/Intro.jsx)
   onIntroDone: null,
   skillGroup: null,
   hover3d: false,

@@ -19,7 +19,7 @@ const UNIT_VH = 58; // scroll length per timeline unit
 // page height from this, and the browser swaps in the device-specific timeline.
 const TL = buildTimeline(false);
 
-export default function App({ hasIntroVideo = false }) {
+export default function App() {
   const rootRef = useRef(null);
   const [fonts, setFonts] = useState(false);
   const [ready, setReady] = useState(false);
@@ -73,7 +73,7 @@ export default function App({ hasIntroVideo = false }) {
     <div id="root" ref={rootRef}>
       <div className="stage">{fonts && <Scene eventSource={rootRef} />}</div>
       <Overlay ready={ready} tl={TL} />
-      <Intro hasVideo={hasIntroVideo} />
+      <Intro />
       <Cursor />
       <div className="spacer" style={{ height: `${TL.total * UNIT_VH}vh` }} />
     </div>

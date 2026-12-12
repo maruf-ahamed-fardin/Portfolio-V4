@@ -13,6 +13,7 @@ export default function Scene({ eventSource }) {
       dpr={[1, 2]}
       gl={{ antialias: false, powerPreference: 'high-performance', alpha: false }}
       camera={{ fov: store.mobile ? 54 : 40, near: 0.1, far: 420, position: [0, 0, 8] }}
+      onCreated={() => requestAnimationFrame(() => (store.sceneReady = true))}
     >
       <World />
     </Canvas>
