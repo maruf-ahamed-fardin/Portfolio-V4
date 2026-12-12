@@ -110,7 +110,7 @@ export const WHY = {
   label: 'Why me',
   title: ['Software that', 'earns real', 'results'],
   text: 'Every product gets the whole stack: the idea, the interface, and the server it runs on.',
-  hint: 'Scroll to open the door',
+  hint: 'Scroll to open the book',
 };
 
 // The four numbers around the arch card

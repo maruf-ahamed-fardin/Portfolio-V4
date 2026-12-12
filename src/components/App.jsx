@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { initScroll, getS } from '../lib/scroll.js';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { initScroll, getS, lockScroll } from '../lib/scroll.js';
 import { PROJECTS, CORE, STATS } from '../content.js';
-import { Hero, Why, About, Door } from '../sections/Intro.jsx';
+import { Hero, Why, About, Book } from '../sections/Intro.jsx';
 import { Work, Core } from '../sections/Work.jsx';
+import VoiceBot from '../ui/VoiceBot.jsx';
+import Archive from '../ui/Archive.jsx';
 import { Skills, Journey, Recognition, Contact, STEPS, stepAngle } from '../sections/Finale.jsx';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -19,6 +21,12 @@ const snap = (x) => Math.floor(x) + ease(x - Math.floor(x));
 export default function App() {
   const root = useRef(null);
   const [work, setWork] = useState(0);
+  const [vault, setVault] = useState({ open: false, x: 0, y: 0 }); // the archive behind the door
+  const openVault = useCallback((x, y) => setVault({ open: true, x, y }), []);
+  const closeVault = useCallback(() => setVault((v) => ({ ...v, open: false })), []);
+  useEffect(() => {
+    lockScroll(vault.open);
+  }, [vault.open]);
   const [core, setCore] = useState(0);
   const [skills, setSkills] = useState(false);
   const [jour, setJour] = useState(0);
@@ -76,21 +84,23 @@ export default function App() {
       }
       set('--hint', r(2.9, 3.2) * (1 - r(3.35, 3.55)));
 
-      // the card turns edge-on, comes back as a window, and the window opens into About
-      set('--flip', ease(r(3.5, 3.9)));
-      set('--flipB', ease(r(3.9, 4.3)));
+      // the card is a book: its cover swings open on the left edge, and the page
+      // underneath opens into About
+      set('--flip', ease(r(3.5, 4.2)));
+      set('--coverO', 1 - r(4.25, 4.4));
       set('--closed', s < 5.8 ? 1 - ease(r(4.35, 5.15)) : ease(r(6.4, 7.2)));
-      set('--aboutO', r(4.25, 4.4) * (1 - r(7.35, 7.5)));
+      set('--aboutO', r(4.25, 4.4) * (1 - r(7.3, 7.42)));
       set('--fill', r(4.75, 5.7));
       set('--rest', r(5.35, 5.85));
 
-      // About folds back into a door, the first work card comes forward
-      set('--doorO', r(7.15, 7.4) * (1 - r(7.55, 8.0)));
-      set('--doorOut', ease(r(7.55, 8.0)));
-      set('--workIn', out(r(7.55, 8.45)));
-      set('--workChrome', r(8.25, 8.65));
+      // About shrinks back onto the page, the cover closes, the first work card comes forward
+      set('--bookO', r(7.15, 7.3));
+      set('--bookClose', ease(r(7.3, 7.8)));
+      set('--bookOut', ease(r(7.85, 8.15)));
+      set('--workIn', out(r(7.8, 8.6)));
+      set('--workChrome', r(8.4, 8.75));
       set('--workOut', ease(r(12.4, 13.1)));
-      const a = snap(r(8.6, 12.3) * (PROJECTS.length - 1));
+      const a = snap(r(8.7, 12.3) * PROJECTS.length); // one extra stop: the archive door
       if (s > 7.4 && s < 13.2) {
         cards.forEach((n, i) => {
           const d = i - a;
@@ -143,14 +153,16 @@ export default function App() {
         <Hero />
         <Why />
         <About />
-        <Door />
-        <Work active={work} />
+        <Book />
+        <Work active={work} doorOpen={vault.open} onOpenDoor={openVault} />
         <Core step={core} />
         <Skills active={skills} />
         <Journey active={jour} />
         <Recognition active={rec} />
         <Contact />
       </div>
+      <VoiceBot />
+      <Archive open={vault.open} x={vault.x} y={vault.y} onClose={closeVault} />
       <div className="spacer" />
     </div>
   );

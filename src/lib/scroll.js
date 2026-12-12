@@ -17,6 +17,13 @@ export function initScroll() {
   return lenis;
 }
 
+// Freeze the page while an overlay is open (elements marked data-lenis-prevent still scroll).
+export function lockScroll(on) {
+  if (!lenis) return;
+  if (on) lenis.stop();
+  else lenis.start();
+}
+
 export function getS() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   return max > 0 ? Math.min(END, Math.max(0, (window.scrollY / max) * END)) : 0;

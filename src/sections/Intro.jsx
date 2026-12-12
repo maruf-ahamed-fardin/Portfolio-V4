@@ -74,6 +74,28 @@ export function Hero() {
 
 const fmt = (n) => n.toLocaleString('en-US');
 
+// The front of the book. Used twice: on the card that opens into About,
+// and on the cover that closes afterwards.
+function CoverFace() {
+  return (
+    <>
+      <i className="cover-deco" />
+      <div className="why-inner">
+        <p className="mono">● {WHY.label}</p>
+        <h2>
+          {WHY.title.map((l) => (
+            <span key={l}>{l}</span>
+          ))}
+        </h2>
+        <p className="why-text">{WHY.text}</p>
+        <span className="sig">{PROFILE.name.split(' ')[0]}</span>
+      </div>
+      <p className="mono cover-foot">Vol. 01 · {PROFILE.name}</p>
+      <i className="cover-shade" />
+    </>
+  );
+}
+
 export function Why() {
   return (
     <section className="layer why" data-from="0.1" data-to="4.4">
@@ -95,16 +117,7 @@ export function Why() {
         ))}
       </div>
       <div className="why-card">
-        <div className="why-inner">
-          <p className="mono">● {WHY.label}</p>
-          <h2>
-            {WHY.title.map((l) => (
-              <span key={l}>{l}</span>
-            ))}
-          </h2>
-          <p className="why-text">{WHY.text}</p>
-          <span className="sig">{PROFILE.name.split(' ')[0]}</span>
-        </div>
+        <CoverFace />
       </div>
       <div className="why-back" />
       <p className="mono why-hint">{WHY.hint}</p>
@@ -152,13 +165,16 @@ export function About() {
   );
 }
 
-// The closed arch door the About page folds back into before the work appears
-export function Door() {
+// The About page shrinks back onto the book's page, then the cover swings shut
+// over it before the work appears.
+export function Book() {
   return (
-    <section className="layer door" data-from="7.1" data-to="8.05">
-      <div className="door-arch">
-        <i />
-        <i />
+    <section className="layer book" data-from="7.1" data-to="8.15">
+      <div className="book-wrap">
+        <div className="book-page" />
+        <div className="book-cover">
+          <CoverFace />
+        </div>
       </div>
     </section>
   );

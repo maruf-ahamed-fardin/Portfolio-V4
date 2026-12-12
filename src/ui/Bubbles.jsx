@@ -13,7 +13,7 @@ export default function Bubbles({ items, active }) {
     if (!active || !el) return;
     let W = el.clientWidth;
     let H = el.clientHeight;
-    const scale = Math.max(0.5, Math.min(1.15, Math.sqrt((W * H) / (1300 * 700))));
+    const scale = Math.max(0.5, Math.min(1.15, Math.sqrt((W * H) / (1300 * 700)) * 1.25));
     const bodies = items.map((it, i) => {
       const r = (it.kind === 'ghost' ? 34 : Math.min(60, 32 + it.w.length * 2.4)) * scale;
       const node = els.current[i];

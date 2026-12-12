@@ -1,12 +1,18 @@
 import React from 'react';
 import { PROFILE, PROJECTS, CORE } from '../content.js';
 import Screen from '../ui/Screens.jsx';
+import { DoorFace, ARCHIVE_COUNT } from '../ui/Archive.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 
 // The 3D carousel. Card transforms are written every frame by components/App.jsx;
-// `active` only switches the caption underneath.
-export function Work({ active }) {
+// `active` only switches the caption underneath. The last card is a bento door:
+// clicking it swings the leaves open and ui/Archive.jsx grows out of it.
+export function Work({ active, doorOpen, onOpenDoor }) {
+  const openDoor = (e) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    onOpenDoor(b.left + b.width / 2, b.top + b.height / 2);
+  };
   return (
     <section className="layer work" data-from="7.5" data-to="13.15">
       <div className="work-chrome">
@@ -22,6 +28,23 @@ export function Work({ active }) {
               <Screen index={i} />
             </div>
           ))}
+          <div className={`wcard wdoor${doorOpen ? ' is-open' : ''}`}>
+            <button className="door" onClick={openDoor} aria-label={`Open the archive: all ${ARCHIVE_COUNT} projects`}>
+              <span className="door-room">
+                <b>{pad(ARCHIVE_COUNT)}</b>
+                <small className="mono">builds inside</small>
+              </span>
+              <span className="door-leaf door-l">
+                <DoorFace />
+              </span>
+              <span className="door-leaf door-r">
+                <DoorFace />
+              </span>
+              <span className="door-plate mono">
+                <i>→</i> Open the door
+              </span>
+            </button>
+          </div>
         </div>
       </div>
       <div className="work-chrome work-caption">
@@ -36,6 +59,13 @@ export function Work({ active }) {
             <p className="work-desc">{p.desc}</p>
           </div>
         ))}
+        <div className={`work-item${active === PROJECTS.length ? ' on' : ''}`}>
+          <div>
+            <p className="mono">Archive · {pad(ARCHIVE_COUNT)} builds</p>
+            <h3>All projects</h3>
+          </div>
+          <p className="work-desc">Every build is behind this door, laid out in one grid. Click it to step inside.</p>
+        </div>
         <a className="mono work-link" href={PROFILE.links.github} target="_blank" rel="noreferrer">
           View on GitHub ↗
         </a>

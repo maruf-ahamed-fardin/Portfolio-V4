@@ -93,8 +93,10 @@ em {
 /* ---------- stage ---------- */
 .site {
   --H: 100vh;
-  --aw: clamp(210px, 23vw, 350px); /* arch card width */
-  --ah: min(66vh, calc(var(--aw) * 1.62));
+  /* the book: a 2:3 hardback */
+  --ah: min(66vh, 42vw, 640px);
+  --aw: calc(var(--ah) * 0.68);
+  --shift: calc(var(--aw) / 2); /* how far it slides right so the open spread is centred */
   /* values before the first frame */
   --heroOut: 0;
   --whyIn: 0;
@@ -103,13 +105,15 @@ em {
   --stats: 0;
   --hint: 0;
   --flip: 0;
-  --flipB: 0;
+  --coverO: 1;
+  --open: 165; /* how far the book cover swings, in degrees */
   --closed: 1;
   --aboutO: 0;
   --fill: 0;
   --rest: 0;
-  --doorO: 0;
-  --doorOut: 0;
+  --bookO: 0;
+  --bookClose: 0;
+  --bookOut: 0;
   --workIn: 0;
   --workChrome: 0;
   --workOut: 0;
@@ -203,7 +207,7 @@ em {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 3.4vh 4vw;
-  font-size: 13px;
+  font-size: clamp(13px, 0.9vw, 16px);
   color: rgba(255, 255, 255, 0.78);
 }
 .logo {
@@ -257,7 +261,7 @@ em {
 }
 .strip-card {
   flex: none;
-  width: 23vw;
+  width: 27vw;
   opacity: 0.9;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   border-radius: 8px;
@@ -328,6 +332,21 @@ em {
   background: radial-gradient(90% 80% at 50% 40%, #1a1d48 0%, #0c0e28 55%, #07081a 100%);
   opacity: var(--whyBg);
 }
+.why-bg::before,
+.why-bg::after {
+  content: '';
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09) 30%, rgba(255, 255, 255, 0.09) 70%, transparent);
+}
+.why-bg::before {
+  inset: 52% 0 auto 0;
+  height: 1px;
+}
+.why-bg::after {
+  inset: 0 auto 0 21%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.07) 40%, rgba(255, 255, 255, 0.07) 80%, transparent);
+}
 .why-card,
 .why-back {
   position: absolute;
@@ -335,57 +354,160 @@ em {
   top: 50%;
   width: calc(100vw + (var(--aw) - 100vw) * var(--shrink));
   height: calc(var(--H) + (var(--ah) - var(--H)) * var(--shrink));
-  border-radius: max(28px, calc(var(--aw) / 2 * var(--shrink))) max(28px, calc(var(--aw) / 2 * var(--shrink)))
-    calc(6px * var(--shrink)) calc(6px * var(--shrink));
+}
+.why-card,
+.book-cover {
+  border-radius: calc(28px - 25px * var(--shrink)) calc(28px - 21px * var(--shrink)) calc(7px * var(--shrink))
+    calc(3px * var(--shrink));
   overflow: hidden;
+  transform-origin: 0 50%; /* hinged on the spine */
 }
 .why-card {
+  z-index: 2;
   background: linear-gradient(180deg, #1554cf 0%, #3d7ddd 32%, #8db7ea 66%, #d6e8ee 100%);
-  transform: translate(-50%, -50%) translateY(calc((1 - var(--whyIn)) * var(--H))) rotateY(calc(var(--flip) * 90deg));
-  box-shadow: 0 0 calc(120px * var(--shrink)) rgba(120, 160, 255, 0.25);
+  transform: translate(-50%, -50%) translateY(calc((1 - var(--whyIn)) * var(--H)))
+    translateX(calc(var(--shift) * var(--flip))) rotateY(calc(var(--flip) * var(--open) * -1deg));
+  opacity: var(--coverO);
+  --deco: var(--shrink);
+  --shade: calc(var(--flip) * (1 - var(--flip)) * 1.5);
+}
+/* cloth, hinge groove and foil frame; fades in as the panel becomes a book */
+.cover-deco {
+  position: absolute;
+  inset: 0;
+  opacity: var(--deco);
+  background:
+    linear-gradient(90deg, rgba(4, 8, 34, 0.6) 0, rgba(4, 8, 34, 0.12) 9px, rgba(255, 255, 255, 0.2) 12px, rgba(4, 8, 34, 0.3) 15px, transparent 24px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 80% at 30% 0%, rgba(120, 165, 255, 0.35), transparent 60%),
+    linear-gradient(165deg, #1c50c6 0%, #173b9e 52%, #0f2468 100%);
+}
+.cover-deco::before,
+.cover-deco::after {
+  content: '';
+  position: absolute;
+  border: 1px solid rgba(246, 238, 200, 0.6);
+  border-radius: 2px;
+}
+.cover-deco::before {
+  inset: 5% 5% 5% calc(5% + 16px);
+}
+.cover-deco::after {
+  inset: calc(5% + 5px) calc(5% + 5px) calc(5% + 5px) calc(5% + 21px);
+  border-color: rgba(246, 238, 200, 0.22);
+}
+.cover-foot {
+  position: absolute;
+  left: 16px;
+  right: 0;
+  bottom: calc(5% + 18px);
+  text-align: center;
+  font-size: 8px;
+  color: rgba(246, 238, 200, 0.6);
+  opacity: var(--deco);
+}
+/* the cover darkens as it turns edge-on */
+.cover-shade {
+  position: absolute;
+  inset: 0;
+  background: #040716;
+  opacity: var(--shade);
+}
+/* endpaper: the inside of the cover, seen once it has swung past edge-on */
+.why-card::after,
+.book-cover::after {
+  content: 'Ex libris';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: scaleX(-1);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(246, 238, 200, 0.5);
+  background:
+    linear-gradient(270deg, rgba(0, 0, 0, 0.45), transparent 14%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #18246a, #0c1340);
+}
+.why-card::after {
+  opacity: clamp(0, calc((var(--flip) - 90 / var(--open)) * 200), 1);
+}
+/* the page block under the cover: paper edges, back board, floor shadow */
+.why-back,
+.book-page {
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, rgba(16, 20, 46, 0.24), transparent 12%), linear-gradient(135deg, #9cc3f0, #d3e4f4);
+  box-shadow:
+    1px 1px 0 #eef3fa,
+    2px 2px 0 #c3d0e4,
+    3px 3px 0 #eef3fa,
+    4px 4px 0 #c3d0e4,
+    5px 5px 0 #eef3fa,
+    6px 6px 0 #b4c3da,
+    10px 10px 0 #0f2468,
+    0 50px 80px -18px rgba(0, 0, 0, 0.7),
+    0 0 110px rgba(110, 150, 255, 0.22);
+}
+/* ribbon marker */
+.why-back::after,
+.book-page::after {
+  content: '';
+  position: absolute;
+  left: 64%;
+  top: calc(100% + 6px);
+  width: 9px;
+  height: 44px;
+  background: linear-gradient(180deg, #b9ae7c, #f3ecc8 30%, #e2d9ac);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
 }
 .why-back {
-  background: linear-gradient(135deg, #9cc3f0, #d3e4f4);
-  transform: translate(-50%, -50%) rotateY(calc((1 - var(--flipB)) * -90deg));
-  opacity: clamp(0, calc((var(--flip) - 0.99) * 100), 1);
+  z-index: 1;
+  transform: translate(-50%, -50%) translateX(calc(var(--shift) * var(--flip)));
+  opacity: clamp(0, calc((var(--shrink) - 0.9) * 10), 1);
 }
 .why-inner {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--aw) - 56px);
+  left: calc(50% + 8px);
+  top: 47%;
+  width: calc(var(--aw) * 0.68);
   transform: translate(-50%, -50%);
   color: #fff;
 }
 .why-inner .mono {
   font-size: 9px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   opacity: 0.85;
 }
 .why-inner h2 {
   font-family: var(--serif);
-  font-size: clamp(26px, 2.5vw, 40px);
+  font-size: clamp(28px, 2.9vw, 46px);
   line-height: 1.02;
-  margin-bottom: 7vh;
+  padding-bottom: 3.4vh;
+  margin-bottom: 3.4vh;
+  border-bottom: 1px solid rgba(246, 238, 200, calc(var(--deco) * 0.45));
 }
 .why-inner h2 span {
   display: block;
 }
 .why-text {
-  font-size: 12px;
-  line-height: 1.45;
-  color: #16264a;
-  margin-bottom: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, #e9ecf8 calc(var(--deco) * 100%), #16264a);
+  margin-bottom: 12px;
 }
 .why-inner .sig {
-  color: #16264a;
-  font-size: 36px;
+  font-size: 38px;
+  color: color-mix(in srgb, #f3ecc8 calc(var(--deco) * 100%), #16264a);
 }
 .why-hint {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% + var(--ah) / 2 + 22px);
+  top: calc(50% + var(--ah) / 2 + 62px);
   text-align: center;
   font-size: 9px;
   color: rgba(255, 255, 255, 0.5);
@@ -415,14 +537,22 @@ em {
 .stat i {
   position: absolute;
   top: 1.6vw;
-  width: 5vw;
+  width: 3.4vw;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.35);
+}
+/* second segment, bent towards the card, with a dot on its end */
+.stat i::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 2.4vw;
   height: 1px;
   background: rgba(255, 255, 255, 0.35);
 }
 .stat i::after {
   content: '';
   position: absolute;
-  top: -2px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -430,11 +560,11 @@ em {
 }
 .stat-0,
 .stat-2 {
-  right: calc(50% + var(--aw) / 2 + 9vw);
+  right: calc(50% + var(--aw) / 2 + 10vw);
 }
 .stat-1,
 .stat-3 {
-  left: calc(50% + var(--aw) / 2 + 9vw);
+  left: calc(50% + var(--aw) / 2 + 10vw);
 }
 .stat-0 {
   top: 21%;
@@ -452,17 +582,47 @@ em {
 .stat-2 i {
   left: calc(100% + 1.4vw);
 }
-.stat-0 i::after,
-.stat-2 i::after {
-  right: 0;
-}
 .stat-1 i,
 .stat-3 i {
   right: calc(100% + 1.4vw);
 }
+.stat-0 i::before,
+.stat-2 i::before {
+  left: 100%;
+  transform-origin: 0 50%;
+}
+.stat-1 i::before,
+.stat-3 i::before {
+  right: 100%;
+  transform-origin: 100% 50%;
+}
+.stat-0 i::before,
+.stat-3 i::before {
+  transform: rotate(38deg);
+}
+.stat-1 i::before,
+.stat-2 i::before {
+  transform: rotate(-38deg);
+}
+.stat-0 i::after,
+.stat-2 i::after {
+  left: calc(100% + 1.89vw - 2px);
+}
 .stat-1 i::after,
 .stat-3 i::after {
-  left: 0;
+  right: calc(100% + 1.89vw - 2px);
+}
+.stat-0 i::after {
+  top: calc(1.48vw - 2px);
+}
+.stat-2 i::after {
+  top: calc(-1.48vw - 2px);
+}
+.stat-1 i::after {
+  top: calc(1.48vw - 2px);
+}
+.stat-3 i::after {
+  top: calc(-1.48vw - 2px);
 }
 
 /* ---------- about ---------- */
@@ -471,9 +631,8 @@ em {
   color: var(--ink);
   opacity: var(--aboutO);
   clip-path: inset(
-    calc((var(--H) - var(--ah)) / 2 * var(--closed)) calc((100vw - var(--aw)) / 2 * var(--closed))
-      calc((var(--H) - var(--ah)) / 2 * var(--closed)) calc((100vw - var(--aw)) / 2 * var(--closed)) round
-      calc(var(--aw) / 2 * var(--closed)) calc(var(--aw) / 2 * var(--closed)) calc(6px * var(--closed))
+    calc((var(--H) - var(--ah)) / 2 * var(--closed)) calc((50vw - var(--aw) / 2 - var(--shift)) * var(--closed))
+      calc((var(--H) - var(--ah)) / 2 * var(--closed)) calc((50vw - var(--aw) / 2 + var(--shift)) * var(--closed)) round
       calc(6px * var(--closed))
   );
 }
@@ -540,7 +699,7 @@ em {
 .about-rest > p {
   margin-top: 26px;
   max-width: 34em;
-  font-size: 14px;
+  font-size: clamp(14px, 1vw, 18px);
   line-height: 1.55;
 }
 .about-rest dl {
@@ -559,36 +718,31 @@ em {
   opacity: 0.6;
 }
 
-/* ---------- door ---------- */
-.door {
-  perspective: 1400px;
-}
-.door-arch {
+/* ---------- book closing ---------- */
+.book-wrap {
   position: absolute;
   left: 50%;
   top: 50%;
   width: var(--aw);
   height: var(--ah);
-  border-radius: calc(var(--aw) / 2) calc(var(--aw) / 2) 6px 6px;
-  background: linear-gradient(180deg, #2a55b0 0%, #5c86cc 55%, #aac4e6 100%);
-  opacity: var(--doorO);
-  transform: translate(-50%, -50%) translateY(calc(var(--doorOut) * -8vh)) scale(calc(1 - var(--doorOut) * 0.12));
+  perspective: 1400px;
+  opacity: calc(var(--bookO) * (1 - var(--bookOut)));
+  transform: translate(-50%, -50%) translateX(calc(var(--shift) * (1 - var(--bookClose))))
+    translateY(calc(var(--bookOut) * -8vh)) scale(calc(1 - var(--bookOut) * 0.12));
+  --shrink: 1;
+  --deco: 1;
+  --shade: calc(var(--bookClose) * (1 - var(--bookClose)) * 1.5);
 }
-.door-arch i {
+.book-page,
+.book-cover {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.35);
+  inset: 0;
 }
-.door-arch i + i {
-  top: 52%;
-  bottom: 40%;
-  left: calc(50% + 9px);
-  width: 2px;
-  box-shadow: -18px 0 0 rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.5);
+.book-cover {
+  transform: rotateY(calc((1 - var(--bookClose)) * var(--open) * -1deg));
+}
+.book-cover::after {
+  opacity: clamp(0, calc((1 - 90 / var(--open) - var(--bookClose)) * 200), 1);
 }
 
 /* ---------- drawn project screens ---------- */
@@ -968,7 +1122,7 @@ em {
 .work-desc {
   max-width: 34em;
   padding-right: 12vw;
-  font-size: 13px;
+  font-size: clamp(13px, 0.95vw, 17px);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.78);
 }
@@ -981,6 +1135,437 @@ em {
 }
 .work-link:hover {
   color: #fff;
+}
+
+/* ---------- the archive door (last stop of the work carousel) ---------- */
+.wdoor {
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+  box-shadow: 0 0 90px rgba(246, 226, 170, 0.16);
+}
+.door {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 2cqw;
+  perspective: 190cqw;
+  outline: none;
+}
+/* what shows through the gap: a lit room */
+.door-room {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1cqw;
+  border-radius: 2cqw;
+  background: radial-gradient(70% 90% at 50% 55%, #fff6d8 0%, #f3d98e 38%, #b9873a 78%, #5b3a14 100%);
+  box-shadow: inset 0 0 8cqw rgba(60, 30, 0, 0.55);
+  color: #3a2408;
+}
+.door-room b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22cqw;
+  line-height: 0.8;
+}
+.door-room small {
+  font-size: 1.7cqw;
+}
+.door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 2.2cqw;
+  background: linear-gradient(160deg, #1b2162, #0b0e30 70%);
+  border: 1px solid rgba(246, 238, 200, 0.28);
+  box-shadow: inset 0 0 0 0.5cqw rgba(246, 238, 200, 0.05), inset 0 0 6cqw rgba(0, 0, 0, 0.5);
+  transition: transform 1s cubic-bezier(0.7, 0, 0.2, 1), filter 1s;
+}
+.door-l {
+  left: 0;
+  border-radius: 2cqw 0 0 2cqw;
+  transform-origin: 0 50%;
+}
+.door-r {
+  right: 0;
+  border-radius: 0 2cqw 2cqw 0;
+  transform-origin: 100% 50%;
+}
+/* brass pulls either side of the seam */
+.door-leaf::after {
+  content: '';
+  position: absolute;
+  top: 34%;
+  bottom: 34%;
+  width: 1cqw;
+  border-radius: 1cqw;
+  background: linear-gradient(90deg, #7a5a1c, #f6e2a0 45%, #b68a34);
+  box-shadow: 0 0 2cqw rgba(246, 226, 160, 0.55);
+}
+.door-l::after {
+  right: 1.1cqw;
+}
+.door-r::after {
+  left: 1.1cqw;
+}
+/* the bento face: 3 x 4, the right leaf mirrors the left */
+.door-face {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 1.3cqw;
+  height: 100%;
+  padding-right: 3cqw;
+}
+.door-r .door-face {
+  transform: scaleX(-1);
+}
+.door-face i {
+  border-radius: 1.4cqw;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(246, 238, 200, 0.16);
+  transition: background 0.5s, transform 0.5s var(--ease);
+}
+.df-a {
+  grid-area: 1 / 1 / 3 / 3;
+}
+.df-c {
+  grid-area: 2 / 3 / 4 / 4;
+}
+.df-d {
+  grid-area: 3 / 1 / 4 / 3;
+}
+.df-f {
+  grid-area: 4 / 2 / 5 / 4;
+}
+.door-face .blue {
+  background: linear-gradient(150deg, #5b9bff, #2450c8);
+  border-color: transparent;
+}
+.door-face .cream {
+  background: linear-gradient(170deg, #f6eec8, #d9c98c);
+  border-color: transparent;
+}
+.door-face .purple {
+  background: linear-gradient(150deg, #a877ff, #5a2fd0);
+  border-color: transparent;
+}
+.door-face .line {
+  background: repeating-linear-gradient(90deg, rgba(246, 238, 200, 0.16) 0 1px, transparent 1px 1.6cqw);
+}
+.door-plate {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 1cqw 2.4cqw 1cqw 1cqw;
+  border-radius: 99px;
+  background: #f1ece0;
+  color: #10133a;
+  font-size: max(8px, 1.5cqw);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 1.5cqw 4cqw rgba(0, 0, 0, 0.45);
+  transition: opacity 0.3s, transform 0.5s var(--ease);
+}
+.door-plate i {
+  display: grid;
+  place-items: center;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  border-radius: 50%;
+  background: #10133a;
+  color: #f1ece0;
+  font-style: normal;
+}
+/* a nudge ajar on hover or keyboard focus, wide open once clicked */
+.door:hover .door-l,
+.door:focus-visible .door-l {
+  transform: rotateY(-17deg);
+}
+.door:hover .door-r,
+.door:focus-visible .door-r {
+  transform: rotateY(17deg);
+}
+.door:hover .door-plate,
+.door:focus-visible .door-plate {
+  transform: translateX(-50%) scale(1.06);
+}
+.wdoor.is-open .door-l {
+  transform: rotateY(-82deg);
+  filter: brightness(0.6);
+}
+.wdoor.is-open .door-r {
+  transform: rotateY(82deg);
+  filter: brightness(0.6);
+}
+.wdoor.is-open .door-plate {
+  opacity: 0;
+}
+
+/* ---------- the archive: every project in one bento ---------- */
+/* Only the radius animates; the centre (where the door was clicked) must not slide. */
+@property --vr {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.vault {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(110% 80% at 50% 0%, #1d2468 0%, #0d1035 45%, #080a22 100%);
+  color: #edeaf4;
+  visibility: hidden;
+  --vr: 0px;
+  clip-path: circle(var(--vr) at var(--vx) var(--vy));
+  transition: --vr 0.7s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.7s;
+}
+.vault.on {
+  visibility: visible;
+  --vr: 150vmax;
+  transition: --vr 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.55s, visibility 0s;
+}
+/* the light from the room washes over, then settles */
+.vault::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(60vmax 60vmax at var(--vx) var(--vy), #fff6d8, #f3d98e 45%, rgba(243, 217, 142, 0) 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+.vault.on::before {
+  animation: vault-flash 1.7s ease-out 0.55s both;
+}
+@keyframes vault-flash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.vault-in {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 7vh 5vw 12vh;
+}
+.vault-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 5vh;
+}
+.vault-head p.mono {
+  font-size: 10px;
+  color: #9db8ee;
+  margin-bottom: 14px;
+}
+.vault-head h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(38px, 5vw, 84px);
+  line-height: 0.95;
+}
+.vault-head em,
+.vt em {
+  color: #8fb6ff;
+}
+.vault-close {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 99px;
+  background: #f1ece0;
+  color: #10133a;
+  font-size: 10px;
+  transition: transform 0.3s var(--ease);
+}
+.vault-close i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #10133a;
+  color: #f1ece0;
+  font-style: normal;
+}
+.vault-close:hover {
+  transform: scale(1.05);
+}
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 232px;
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+.vt {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 22px;
+  border: 1px solid rgba(246, 238, 200, 0.14);
+  background: #10143e;
+  opacity: 0;
+  transition: transform 0.5s var(--ease), border-color 0.4s, box-shadow 0.5s;
+}
+.vault.on .vt {
+  animation: vt-in 0.8s var(--ease) both;
+  animation-delay: calc(1s + var(--i) * 70ms);
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.vt:hover {
+  transform: translateY(-6px);
+  border-color: rgba(246, 238, 200, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.vt.big {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.vt.wide {
+  grid-column: span 2;
+}
+.vt-media {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s var(--ease);
+}
+.vt:hover .vt-media {
+  transform: scale(1.05);
+}
+.vt-media .sc {
+  border-radius: 0;
+}
+/* the copy sits on a shade so it reads over any screen */
+.vt-shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 34, 0) 6%, rgba(8, 10, 34, 0.94) 50%, #080a22 74%);
+}
+.vt-text {
+  position: relative;
+  z-index: 1;
+  padding: 18px 20px;
+}
+.vt-text .mono {
+  font-size: 8.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.vt h3 {
+  margin: 8px 0 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+}
+.vt.big h3 {
+  font-size: clamp(34px, 3.4vw, 54px);
+}
+.vt-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 46em;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.74);
+}
+.vt.big .vt-desc {
+  -webkit-line-clamp: 3;
+  font-size: 14px;
+}
+.vt-stack {
+  margin-top: 10px;
+  color: #9db8ee !important;
+}
+/* the three SeloraX products: colour and a small moving glyph instead of a screen */
+.vt-core {
+  background: linear-gradient(160deg, #2a1f7a, #10143e 75%);
+}
+.vt-chat {
+  background: linear-gradient(160deg, #12409a, #10143e 75%);
+}
+.vt-commerce {
+  grid-column: span 2;
+  background: linear-gradient(160deg, #5a4310, #10143e 70%);
+}
+.vt-glyph {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+}
+.vt-glyph i {
+  width: 4px;
+  height: 100%;
+  border-radius: 4px;
+  background: #f1ece0;
+  opacity: 0.85;
+  transform-origin: 50% 50%;
+  animation: vt-bar 1.1s ease-in-out infinite alternate;
+  animation-delay: calc(var(--j) * -0.23s);
+}
+@keyframes vt-bar {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+.vt-more {
+  grid-column: span 2;
+  justify-content: space-between;
+  padding: 20px;
+  background: #f1ece0;
+  color: #10133a;
+  border-color: transparent;
+}
+.vt-more .mono {
+  font-size: 9px;
+  opacity: 0.6;
+}
+.vt-more h3 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 46px);
+}
+.vt-more em {
+  color: #2450c8;
+}
+.vt-more span {
+  display: inline-block;
+  transition: transform 0.4s var(--ease);
+}
+.vt-more:hover span {
+  transform: translate(6px, -6px);
 }
 
 /* ---------- core projects ---------- */
@@ -1047,7 +1632,7 @@ em {
   position: relative;
   height: 7.6em;
   margin-top: 4vh;
-  font-size: 15px;
+  font-size: clamp(15px, 1.05vw, 19px);
 }
 .core-steps div {
   position: absolute;
@@ -1308,9 +1893,17 @@ em {
   left: 5vw;
   right: 26vw;
   top: 8vh;
-  padding-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font-size: 10px;
   color: rgba(16, 20, 46, 0.6);
+}
+.skills-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(16, 20, 46, 0.15);
 }
 .skills-legend {
   position: absolute;
@@ -1535,7 +2128,7 @@ em {
 .journey-items p:last-child {
   margin-top: 6px;
   max-width: 32em;
-  font-size: 14px;
+  font-size: clamp(14px, 1vw, 17px);
   line-height: 1.5;
   opacity: 0.7;
 }
@@ -1642,7 +2235,7 @@ em {
 }
 .recog-list b {
   font-weight: 500;
-  font-size: 14px;
+  font-size: clamp(14px, 1vw, 17px);
 }
 .contact {
   display: flex;
@@ -1714,35 +2307,207 @@ em {
   color: #fff;
 }
 
-/* ---------- phones ---------- */
-@media (max-width: 760px) {
+/* ---------- voice mascot (bottom-right) ---------- */
+/* The robot is a 3D model drawn in a canvas (ui/Bot3D.jsx); the button is its hit area. */
+.bot {
+  position: fixed;
+  right: 14px;
+  bottom: 12px;
+  z-index: 60;
+  transform: translateY(160%);
+  transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.bot.is-in {
+  transform: none;
+}
+.bot-btn {
+  position: relative;
+  display: block;
+  width: 92px;
+  height: 122px;
+  border-radius: 24px;
+  outline: none; /* the robot reacts to focus itself (it waves), so no ring around it */
+}
+/* sized to match VIEW in ui/Bot3D.jsx; reaches the corner of the screen */
+.bot-stage {
+  position: absolute;
+  right: -14px;
+  bottom: -12px;
+  width: 300px;
+  height: 260px;
+  pointer-events: none;
+}
+@keyframes bot-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.bot-bubble {
+  position: absolute;
+  right: calc(100% + 6px);
+  bottom: 6px;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 120px));
+  padding: 10px 14px 11px;
+  border-radius: 14px 14px 4px 14px;
+  background: rgba(14, 18, 52, 0.92);
+  border: 1px solid rgba(246, 238, 200, 0.22);
+  box-shadow: 0 14px 40px rgba(4, 6, 24, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f1ece0;
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translate(8px, 8px) scale(0.92);
+  transform-origin: 100% 100%;
+  transition: opacity 0.3s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.bot-bubble.on {
+  opacity: 1;
+  transform: none;
+}
+.bot-bubble .mono {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 8px;
+  color: rgba(246, 238, 200, 0.7);
+}
+.bot-bubble .mono i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b784ff;
+  box-shadow: 0 0 8px #b784ff;
+  animation: bot-pulse 1.6s ease-in-out infinite;
+}
+
+/* keep bottom-right content clear of the mascot */
+@media (min-width: 901px) {
+  .contact-top {
+    right: max(5vw, 104px);
+  }
+}
+
+/* ---------- phones and portrait tablets ---------- */
+@media (max-width: 900px) {
   .site {
-    --aw: 46vw;
-    --ah: min(46vh, calc(var(--aw) * 1.62));
+    /* a bigger book that opens part-way, so the spread still fits a narrow screen */
+    --ah: min(56vh, 90vw);
+    --open: 112;
+    --shift: calc(var(--aw) * 0.2);
   }
-  .nav-links {
-    display: none;
+  .spacer {
+    height: 2400vh; /* same timeline, less swiping */
   }
+  .mono {
+    font-size: 10px;
+  }
+
+  /* hero */
   .nav {
     grid-template-columns: 1fr auto;
+    padding: 2.4vh 6vw 0;
+    row-gap: 14px;
   }
-  .strip-card {
-    width: 54vw;
+  .nav-links {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: 12px;
+  }
+  .nav-links::-webkit-scrollbar {
+    display: none;
   }
   .strip {
-    inset: 11vh 0 auto 0;
+    inset: 15vh 0 auto 0;
+    height: 26vh;
+  }
+  .strip-card {
+    width: 56vw;
   }
   .hero-portrait {
-    height: 60vh;
+    height: auto;
+    width: min(104vw, 60vh);
+    bottom: 17vh;
+  }
+  .hero-move::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 44vh;
+    background: linear-gradient(180deg, transparent, #080a1c 62%);
+    pointer-events: none;
   }
   .hero-quote {
     display: none;
   }
   .hero-copy {
-    bottom: 6vh;
+    left: 6vw;
+    right: 6vw;
+    bottom: max(5vh, 72px); /* clear of the mascot's speech bubble */
   }
+  .bot {
+    right: 8px;
+    bottom: 8px;
+  }
+  .vault-in {
+    padding: 4vh 5vw 14vh;
+  }
+  .vault-head {
+    align-items: flex-start;
+  }
+  .vault-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 210px;
+    gap: 10px;
+  }
+  .vt.big {
+    grid-row: span 1;
+  }
+  /* shorter tiles: the shade starts higher so the copy never sits on the screen's own text */
+  .vt-shot::after {
+    background: linear-gradient(180deg, rgba(8, 10, 34, 0.25) 0%, rgba(8, 10, 34, 0.95) 34%, #080a22 60%);
+  }
+  .vt-shot:not(.big):not(.wide) .vt-desc {
+    display: none;
+  }
+  .vt-core:not(.vt-commerce) .vt-desc {
+    display: none;
+  }
+  .vt h3 {
+    font-size: 22px;
+  }
+  .bot-btn {
+    width: 66px;
+    height: 90px;
+  }
+  /* same proportions as the desktop stage, 0.72x; resized rather than scaled so the canvas stays sharp */
+  .bot-stage {
+    right: -8px;
+    bottom: -8px;
+    width: 216px;
+    height: 187px;
+  }
+  .bot-bubble {
+    font-size: 12px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(40px, 11.5vw, 76px);
+    margin-bottom: 20px;
+  }
+
+  /* arch card and stats */
   .stat i {
     display: none;
+  }
+  .stat b {
+    font-size: clamp(40px, 11vw, 84px);
   }
   .stat-0,
   .stat-2 {
@@ -1768,16 +2533,26 @@ em {
     font-size: 8px;
     margin-top: 6px;
   }
-  .why-inner {
-    width: calc(var(--aw) - 32px);
-  }
   .why-inner h2 {
-    font-size: 22px;
-    margin-bottom: 3vh;
+    font-size: clamp(22px, 6vw, 44px);
+    padding-bottom: 2vh;
+    margin-bottom: 2vh;
   }
   .why-text {
-    font-size: 10px;
+    font-size: clamp(10px, 2.4vw, 15px);
   }
+  .why-inner .sig {
+    font-size: clamp(28px, 7vw, 46px);
+  }
+  .cover-foot {
+    font-size: 7px;
+    bottom: calc(5% + 12px);
+  }
+  .why-inner {
+    top: 45%;
+  }
+
+  /* about */
   .about-grid {
     grid-template-columns: 1fr;
     align-content: center;
@@ -1785,30 +2560,34 @@ em {
     padding: 6vh 7vw;
   }
   .about-photo {
-    width: 40vw;
+    width: min(44vw, 27vh);
   }
   .about-copy {
     max-width: none;
   }
   .about-lead {
-    font-size: 27px;
+    font-size: clamp(25px, 6.8vw, 46px);
   }
   .about-rest > p {
     margin-top: 16px;
-    font-size: 13px;
+    font-size: clamp(13px, 2.2vw, 17px);
   }
   .about-rest dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     margin-top: 18px;
-    gap: 12px 7vw;
+    gap: 14px 7vw;
   }
+
+  /* selected work */
   .wcard {
-    width: 76vw;
+    width: min(78vw, 70vh);
   }
   .work-now {
     display: none;
   }
   .work-stage {
-    inset: 10vh 0 40vh 0;
+    inset: 17vh 0 36vh 0;
   }
   .work-caption {
     height: 40vh;
@@ -1818,24 +2597,31 @@ em {
     gap: 12px;
     inset: auto 6vw 9vh 6vw;
   }
+  .work-item h3 {
+    font-size: clamp(30px, 8vw, 52px);
+  }
   .work-desc {
     padding-right: 0;
+    font-size: clamp(13px, 2.2vw, 16px);
   }
   .work-link {
     bottom: 4vh;
-    right: 6vw;
+    right: 76px;
   }
+
+  /* core projects */
   .core-body {
-    inset: 11vh 6vw 9vh 6vw;
+    inset: 11vh 6vw 6vh 6vw;
   }
   .core-item {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    gap: 2vh;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 3vh;
     align-items: start;
   }
   .core-copy h3 {
-    font-size: 44px;
+    font-size: clamp(42px, 11.5vw, 84px);
   }
   .core-copy h3 span {
     display: inline;
@@ -1843,12 +2629,17 @@ em {
   .core-copy h3 span::after {
     content: ' ';
   }
-  .core-steps {
-    margin-top: 2vh;
-    font-size: 13px;
-    height: 7em;
+  .core-line {
+    margin-top: 10px;
+    font-size: clamp(16px, 3vw, 24px);
   }
-  .core-btn {
+  .core-steps {
+    margin-top: 2.4vh;
+    font-size: clamp(13px, 2.3vw, 17px);
+    height: 7.4em;
+  }
+  .core-btn,
+  .core-tabs {
     display: none;
   }
   .core-stack {
@@ -1857,14 +2648,16 @@ em {
   .core-mock {
     justify-self: center;
     align-self: center;
-    width: min(84vw, 44vh);
+    width: min(86vw, 46vh);
   }
   .mock {
-    font-size: 10px;
+    font-size: clamp(10px, 2vw, 15px);
   }
-  .core-tabs {
-    display: none;
+  .mm-grid {
+    width: 58%;
   }
+
+  /* skills */
   .skills-legend {
     display: none;
   }
@@ -1873,40 +2666,65 @@ em {
   }
   .skills h2 {
     top: 13vh;
+    font-size: clamp(38px, 10.5vw, 80px);
   }
+
+  /* journey */
   .journey-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    gap: 2vh;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 4vh;
     padding: 5vh 7vw;
   }
   .dial {
-    width: min(74vw, 40vh);
+    width: min(70vw, 38vh);
+    margin-top: 2vh;
+  }
+  .dial-year {
+    font-size: 13px;
+  }
+  .dial-center b {
+    font-size: clamp(46px, 13vw, 96px);
   }
   .journey-copy h2 {
+    font-size: clamp(30px, 8vw, 56px);
     padding-bottom: 2vh;
     margin-bottom: 2vh;
   }
+  .journey-items {
+    min-height: 11em;
+  }
+
+  /* recognition and contact */
   .recog-move {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
-    gap: 2vh;
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 3vh;
     padding: 6vh 6vw;
   }
   .recog h2 {
     text-align: left;
+    font-size: clamp(30px, 8vw, 56px);
   }
   .recog-label {
     margin-bottom: 2vh;
   }
   .recog-num {
-    font-size: 30vw;
+    font-size: min(30vw, 22vh);
   }
   .recog-list li {
-    padding: 7px 0;
+    padding: 8px 0;
   }
   .recog-list li:nth-child(n + 6) {
     display: none;
+  }
+  .contact h2 {
+    font-size: clamp(42px, 11.5vw, 96px);
+  }
+  .contact .sig {
+    font-size: 54px;
   }
   .contact-foot {
     display: none;
@@ -1917,8 +2735,69 @@ em {
   }
 }
 
+/* short, wide screens (phones on their side, small laptop windows) */
+@media (min-width: 901px) and (max-height: 620px) {
+  .hero-copy {
+    bottom: 5vh;
+  }
+  .hero-copy h1 {
+    font-size: clamp(34px, 9vh, 60px);
+    margin-bottom: 14px;
+  }
+  .why-inner h2 {
+    font-size: clamp(18px, 5.4vh, 30px);
+  }
+  .why-text {
+    font-size: 10px;
+  }
+  .why-inner .sig {
+    font-size: 28px;
+  }
+  .stat b {
+    font-size: clamp(34px, 10vh, 64px);
+  }
+  .about-lead {
+    font-size: clamp(24px, 7vh, 44px);
+  }
+  .about-rest > p {
+    margin-top: 14px;
+  }
+  .about-rest dl {
+    margin-top: 16px;
+  }
+  .core-copy h3 {
+    font-size: clamp(38px, 12vh, 80px);
+  }
+  .core-steps {
+    margin-top: 2vh;
+    height: 6em;
+    font-size: 13px;
+  }
+  .skills h2 {
+    font-size: clamp(34px, 10vh, 64px);
+  }
+  .recog-label {
+    margin-bottom: 3vh;
+  }
+  .recog-num {
+    font-size: min(15vw, 38vh);
+  }
+  .recog-list li {
+    padding: 6px 0;
+  }
+  .contact h2 {
+    font-size: clamp(40px, 15vh, 96px);
+    margin-bottom: 2vh;
+  }
+  .contact .sig {
+    margin-top: 2vh;
+    font-size: 46px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .strip-track,
+  .vt-glyph i,
   .mv-wave i {
     animation: none;
   }
