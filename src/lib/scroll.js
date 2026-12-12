@@ -1,17 +1,14 @@
 import Lenis from 'lenis';
-import { store } from '../store.js';
+
+// The whole page is one pinned stage; END is its length in timeline units
+// (one unit is roughly one screen of scrolling). Sections read `s` in 0..END.
+export const END = 32;
 
 let lenis = null;
 
 export function initScroll() {
   if (lenis) return lenis;
-  lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85, touchMultiplier: 1.4, smoothWheel: true });
-  const update = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    store.target = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-  };
-  lenis.on('scroll', update);
-  window.addEventListener('scroll', update, { passive: true });
+  lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, touchMultiplier: 1.3, smoothWheel: true });
   const raf = (t) => {
     lenis.raf(t);
     requestAnimationFrame(raf);
@@ -20,11 +17,14 @@ export function initScroll() {
   return lenis;
 }
 
-export const getScroll = () => lenis;
-
-export function scrollToU(u) {
+export function getS() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
-  const y = u * max;
-  if (lenis) lenis.scrollTo(y, { duration: 2.6, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+  return max > 0 ? Math.min(END, Math.max(0, (window.scrollY / max) * END)) : 0;
+}
+
+export function scrollToS(s) {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const y = (s / END) * max;
+  if (lenis) lenis.scrollTo(y, { duration: 2.2 });
   else window.scrollTo({ top: y, behavior: 'smooth' });
 }

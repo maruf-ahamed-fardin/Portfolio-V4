@@ -1,84 +1,157 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { store } from '../store.js';
-import { buildTimeline } from '../timeline.js';
-import { initScroll, getScroll } from '../lib/scroll.js';
-import Overlay from '../ui/Overlay.jsx';
-import Cursor from '../ui/Cursor.jsx';
-import Intro from '../ui/Intro.jsx';
+import { initScroll, getS } from '../lib/scroll.js';
+import { PROJECTS, CORE, STATS } from '../content.js';
+import { Hero, Why, About, Door } from '../sections/Intro.jsx';
+import { Work, Core } from '../sections/Work.jsx';
+import { Skills, Journey, Recognition, Contact, STEPS, stepAngle } from '../sections/Finale.jsx';
 
-// WebGL only exists in the browser: the 3D scene is never rendered on the server.
-const loadScene = () => import('./Scene.jsx');
-const Scene = dynamic(loadScene, { ssr: false });
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const out = (t) => 1 - Math.pow(1 - t, 3);
+// eases inside each whole step, so stepped things settle on an item instead of drifting
+const snap = (x) => Math.floor(x) + ease(x - Math.floor(x));
 
-const UNIT_VH = 58; // scroll length per timeline unit
-
-// Scroll timing (segments, order, total length) is the same on phone and desktop;
-// only camera positions differ. So the server can render the overlay and the
-// page height from this, and the browser swaps in the device-specific timeline.
-const TL = buildTimeline(false);
-
+// One pinned stage. Scroll position becomes `s` (0..END, about one unit per screen),
+// and every frame `apply(s)` turns it into CSS variables that styles.css animates from.
+// Each section is visible only inside its data-from / data-to range.
 export default function App() {
-  const rootRef = useRef(null);
-  const [fonts, setFonts] = useState(false);
-  const [ready, setReady] = useState(false);
+  const root = useRef(null);
+  const [work, setWork] = useState(0);
+  const [core, setCore] = useState(0);
+  const [skills, setSkills] = useState(false);
+  const [jour, setJour] = useState(0);
+  const [rec, setRec] = useState(0);
 
   useEffect(() => {
-    // start downloading the 3D bundle now, in parallel with the fonts (it mounts once fonts are in)
-    loadScene();
-    store.mobile = window.innerWidth < 760;
-    store.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    store.tl = buildTimeline(store.mobile);
-
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
-    document.documentElement.classList.add('locked');
-    const l = initScroll();
-    l.stop();
-    store.onIntroDone = () => {
-      document.documentElement.classList.remove('locked');
-      getScroll()?.start();
-      setReady(true);
+    initScroll();
+
+    const el = root.current;
+    const layers = [...el.querySelectorAll('[data-from]')].map((n) => ({ n, a: +n.dataset.from, b: +n.dataset.to, on: null }));
+    const counts = [...el.querySelectorAll('[data-count]')].map((n) => ({ n, v: +n.dataset.count, last: '' }));
+    const cards = [...el.querySelectorAll('.wcard')];
+
+    const vars = {};
+    const set = (k, v) => {
+      const t = v.toFixed(4);
+      if (vars[k] !== t) {
+        vars[k] = t;
+        el.style.setProperty(k, t);
+      }
     };
-    const move = (e) => {
-      if (e.pointerType === 'mouse') store.hasPointer = true;
-      store.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-      store.mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
+    const seen = {};
+    const once = (k, v, fn) => {
+      if (seen[k] !== v) {
+        seen[k] = v;
+        fn(v);
+      }
     };
-    window.addEventListener('pointermove', move);
-    const timeout = new Promise((r) => setTimeout(r, 2500));
-    Promise.race([
-      Promise.all([
-        document.fonts.load('900 220px "Inter Tight"'),
-        document.fonts.load('300 40px "Inter Tight"'),
-        document.fonts.load('400 40px "Instrument Serif"'),
-        document.fonts.load('italic 400 40px "Instrument Serif"'),
-        document.fonts.load('500 20px "JetBrains Mono"'),
-      ]),
-      timeout,
-    ]).then(() => setFonts(true));
-    // rebuild on orientation / big resize
-    let w = window.innerWidth;
-    const onResize = () => {
-      if ((w < 760) !== (window.innerWidth < 760)) window.location.reload();
-      w = window.innerWidth;
+
+    const apply = (s) => {
+      const r = (a, b) => clamp((s - a) / (b - a));
+      for (const L of layers) {
+        const on = s >= L.a && s <= L.b;
+        if (L.on !== on) {
+          L.on = on;
+          L.n.style.visibility = on ? 'visible' : 'hidden';
+        }
+      }
+
+      // hero -> blue panel -> arch card with stats
+      set('--heroOut', r(0.1, 1.25));
+      set('--whyIn', ease(r(0.15, 1.2)));
+      set('--whyBg', s >= 1.2 ? 1 : 0);
+      set('--shrink', ease(r(1.7, 2.5)));
+      set('--stats', r(2.3, 2.9) * (1 - r(3.4, 3.75)));
+      const c = out(r(2.3, 3.3));
+      for (const k of counts) {
+        const t = Math.round(k.v * c).toLocaleString('en-US');
+        if (t !== k.last) {
+          k.last = t;
+          k.n.textContent = t;
+        }
+      }
+      set('--hint', r(2.9, 3.2) * (1 - r(3.35, 3.55)));
+
+      // the card turns edge-on, comes back as a window, and the window opens into About
+      set('--flip', ease(r(3.5, 3.9)));
+      set('--flipB', ease(r(3.9, 4.3)));
+      set('--closed', s < 5.8 ? 1 - ease(r(4.35, 5.15)) : ease(r(6.4, 7.2)));
+      set('--aboutO', r(4.25, 4.4) * (1 - r(7.35, 7.5)));
+      set('--fill', r(4.75, 5.7));
+      set('--rest', r(5.35, 5.85));
+
+      // About folds back into a door, the first work card comes forward
+      set('--doorO', r(7.15, 7.4) * (1 - r(7.55, 8.0)));
+      set('--doorOut', ease(r(7.55, 8.0)));
+      set('--workIn', out(r(7.55, 8.45)));
+      set('--workChrome', r(8.25, 8.65));
+      set('--workOut', ease(r(12.4, 13.1)));
+      const a = snap(r(8.6, 12.3) * (PROJECTS.length - 1));
+      if (s > 7.4 && s < 13.2) {
+        cards.forEach((n, i) => {
+          const d = i - a;
+          const ad = Math.abs(d);
+          n.style.transform = `translate3d(${(d * 66).toFixed(2)}%, 0, ${(-Math.min(ad, 3) * 240).toFixed(1)}px) rotateY(${(clamp(d, -1, 1) * -36).toFixed(2)}deg)`;
+          n.style.opacity = clamp(2.6 - ad).toFixed(3);
+          n.style.zIndex = 100 - Math.round(ad * 10);
+          n.style.filter = `brightness(${(1 - Math.min(ad, 1) * 0.5).toFixed(3)})`;
+        });
+      }
+      once('work', Math.round(a), setWork);
+
+      // core projects: three steps per project
+      set('--coreIn', out(r(12.5, 13.2)));
+      const nCore = CORE.length * 3;
+      once('core', Math.min(nCore - 1, Math.floor(r(13.3, 17.4) * nCore)), setCore);
+
+      // dome wipes into skills, journey and recognition
+      set('--dome1', r(17.5, 18.5));
+      once('skills', s > 18.05 && s < 21.6, setSkills);
+      set('--dome2', r(20.6, 21.6));
+      const j = snap(r(21.9, 26.3) * (STEPS.length - 1));
+      set('--ja', stepAngle(j));
+      set('--jp', j / (STEPS.length - 1));
+      once('jour', Math.round(j), setJour);
+      set('--dome3', r(26.5, 27.5));
+      once('rec', Math.min(STATS.length - 1, Math.floor(r(27.7, 30.3) * STATS.length)), setRec);
+      set('--recogList', r(27.5, 29.6));
+
+      set('--recogOut', ease(r(30.5, 31.3)));
+      set('--contactIn', ease(r(30.8, 31.7)));
     };
-    window.addEventListener('resize', onResize);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('resize', onResize);
+
+    let last = -1;
+    let raf;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const s = getS();
+      if (Math.abs(s - last) < 0.0004) return;
+      last = s;
+      apply(s);
     };
+    tick();
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   return (
-    <div id="root" ref={rootRef}>
-      <div className="stage">{fonts && <Scene eventSource={rootRef} />}</div>
-      <Overlay ready={ready} tl={TL} />
-      <Intro />
-      <Cursor />
-      <div className="spacer" style={{ height: `${TL.total * UNIT_VH}vh` }} />
+    <div id="root" className="site" ref={root}>
+      <div className="stage">
+        <Hero />
+        <Why />
+        <About />
+        <Door />
+        <Work active={work} />
+        <Core step={core} />
+        <Skills active={skills} />
+        <Journey active={jour} />
+        <Recognition active={rec} />
+        <Contact />
+      </div>
+      <div className="spacer" />
     </div>
   );
 }

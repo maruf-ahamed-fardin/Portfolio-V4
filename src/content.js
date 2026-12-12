@@ -96,3 +96,102 @@ export const CERTS = [
   ['Ganlax Group', 'Web Developer'],
   ['DP-Websolutions', 'Client — Web Development'],
 ];
+
+// ---- Copy for the scroll-driven layout (src/sections) ----
+
+export const HERO = {
+  hello: "Hi, I'm Khalid",
+  title: ['Full-stack &', 'AI Engineer'],
+  cta: 'See my work',
+  quote: 'I build AI agents, web and mobile apps that real businesses run on, not demos.',
+};
+
+export const WHY = {
+  label: 'Why me',
+  title: ['Software that', 'earns real', 'results'],
+  text: 'Every product gets the whole stack: the idea, the interface, and the server it runs on.',
+  hint: 'Scroll to open the door',
+};
+
+// The four numbers around the arch card
+export const HIGHLIGHTS = [
+  { value: 7, suffix: '+', label: ['Years building', 'for web and mobile'] },
+  { value: 700, suffix: '+', label: ['Businesses running', 'on SeloraX'] },
+  { value: 500, suffix: '+', label: ['Students trained', 'at FN Softwares'] },
+  { value: 7016, suffix: '', label: ['GitHub contributions', 'in the last year'] },
+];
+
+export const ABOUT = {
+  // words wrapped in * are set in italic cream
+  lead: "I'm Khalid, a founder and full-stack engineer building *AI* *agents* and apps that businesses use every day.",
+  text: 'I work across the whole stack: React and Next.js in the browser, Node.js behind it, React Native on phones. Since 2024 I run SeloraX from Dhaka.',
+  caption: 'Khalid · Full-stack engineer',
+  facts: [
+    { v: '7+', l: 'Years building' },
+    { v: '2020 — Now', l: 'Shipping products' },
+    { v: 'Dhaka', l: 'Bangladesh' },
+    { v: 'SeloraX', l: 'Founder' },
+  ],
+};
+
+// The three SeloraX products, shown one at a time with three steps each
+export const CORE = [
+  {
+    tag: 'AI · Voice',
+    title: ['Voice', 'Agents'],
+    line: "Picks up the phone, so the team doesn't have to.",
+    steps: [
+      ['The problem', 'A busy shop misses calls, and a missed call is a customer who goes somewhere else.'],
+      ['What I built', 'AI voice agents that handle phone calls in Bangla and English.'],
+      ['The result', 'Part of SeloraX, used by 700+ businesses in Bangladesh.'],
+    ],
+    stack: ['AI agents', 'Voice', 'Bangla', 'English'],
+    mock: 'voice',
+  },
+  {
+    tag: 'AI · Messaging',
+    title: ['XChat'],
+    line: 'One agent for every inbox.',
+    steps: [
+      ['The problem', 'Customers write on WhatsApp, Messenger and Instagram, and replies arrive late.'],
+      ['What I built', 'XChat AI agents that answer on all three channels.'],
+      ['The result', 'Conversations answered in Bangla and English, around the clock.'],
+    ],
+    stack: ['WhatsApp', 'Messenger', 'Instagram', 'AI agents'],
+    mock: 'chat',
+  },
+  {
+    tag: 'Commerce · OS',
+    title: ['Commerce', 'OS'],
+    line: 'The store and its orders in one place.',
+    steps: [
+      ['The problem', 'Selling online means juggling orders, customers and messages across separate tools.'],
+      ['What I built', 'A commerce OS that sits beside the voice and chat agents.'],
+      ['The result', 'One system that 700+ businesses in Bangladesh run on.'],
+    ],
+    stack: ['Commerce', 'Orders', 'AI agents'],
+    mock: 'commerce',
+  },
+];
+
+// Which bubble style each skill group gets in the Skills section
+export const SKILL_KINDS = {
+  Frontend: 'blue',
+  Backend: 'dark',
+  Data: 'dark',
+  Mobile: 'blue',
+  Payments: 'ghost',
+  'Cloud & Tools': 'ghost',
+};
+
+export const NEXT_STEP = {
+  year: 'Next',
+  role: 'Open to ideas worth building',
+  place: 'Your project',
+  note: 'Now · The contact section is one scroll away',
+};
+
+export const CONTACT = {
+  title: ['Have an idea?', "Let's ship it"],
+  em: 'together.',
+};
