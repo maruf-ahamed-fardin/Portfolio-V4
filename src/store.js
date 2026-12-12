@@ -8,7 +8,9 @@ export const store = {
   ready: false, // fonts + sampling ready
   introT: 0, // seconds since intro start
   introDone: false,
-  sceneReady: false, // WebGL scene has rendered its first frame (read by ui/Intro.jsx)
+  warming: false, // camera is sweeping the journey behind the preloader to precompile shaders
+  warmP: 0, // warm-up progress 0..1
+  sceneReady: false, // every section compiled and uploaded: safe to reveal (read by ui/Intro.jsx)
   onIntroDone: null,
   skillGroup: null,
   hover3d: false,

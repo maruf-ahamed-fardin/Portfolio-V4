@@ -10,7 +10,8 @@ import Cursor from '../ui/Cursor.jsx';
 import Intro from '../ui/Intro.jsx';
 
 // WebGL only exists in the browser: the 3D scene is never rendered on the server.
-const Scene = dynamic(() => import('./Scene.jsx'), { ssr: false });
+const loadScene = () => import('./Scene.jsx');
+const Scene = dynamic(loadScene, { ssr: false });
 
 const UNIT_VH = 58; // scroll length per timeline unit
 
@@ -25,6 +26,8 @@ export default function App() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // start downloading the 3D bundle now, in parallel with the fonts (it mounts once fonts are in)
+    loadScene();
     store.mobile = window.innerWidth < 760;
     store.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     store.tl = buildTimeline(store.mobile);

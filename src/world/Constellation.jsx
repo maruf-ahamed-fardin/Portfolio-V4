@@ -161,7 +161,7 @@ export default function Constellation() {
       const dist = v.distanceTo(s.camera.position);
       v.project(s.camera);
       if (sv <= 0.01 || v.z > 1) {
-        el.style.opacity = '0';
+        if (el._o !== '0') el.style.opacity = el._o = '0';
         return;
       }
       const x = (v.x * 0.5 + 0.5) * w;
@@ -170,8 +170,9 @@ export default function Constellation() {
       const on = grp && SKILLS[i].g === grp;
       const o = sv * (grp ? (on ? 1 : 0.12) : 0.25 + depth * 0.75);
       el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -140%) scale(${0.75 + depth * 0.45 + (on ? 0.2 : 0)})`;
-      el.style.opacity = o.toFixed(3);
-      el.classList.toggle('hl', !!on);
+      const os = o.toFixed(3);
+      if (el._o !== os) el.style.opacity = el._o = os;
+      if (el._hl !== !!on) el.classList.toggle('hl', (el._hl = !!on));
     });
   });
 

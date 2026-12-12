@@ -49,9 +49,17 @@ export default function Overlay({ ready, tl }) {
 
   useEffect(() => {
     let raf;
+    let lastU = -1;
+    let lastIntro = null;
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      // the camera is pre-flying the journey behind the preloader: don't fire one-shot reveals
+      if (store.warming) return;
       const u = store.off;
+      // nothing moved since last frame: skip all DOM work
+      if (u === lastU && store.introDone === lastIntro) return;
+      lastU = u;
+      lastIntro = store.introDone;
       let changed = false;
       panels.current.forEach((el) => {
         if (!el) return;
@@ -60,10 +68,17 @@ export default function Overlay({ ready, tl }) {
         let v = vis(tl, u, i, fade);
         if (i === 0 && !store.introDone) v = 0;
         const ph = phase(tl, u, i, fade);
-        el.style.opacity = v.toFixed(3);
-        el.style.visibility = v < 0.003 ? 'hidden' : 'visible';
-        el.style.transform = `translate3d(0, ${(-ph * 60).toFixed(1)}px, 0)`;
-        el.style.pointerEvents = v > 0.6 ? 'auto' : 'none';
+        // write only what changed: unchanged style writes still cost style recalcs
+        const c = el._c || (el._c = {});
+        const op = v.toFixed(3);
+        if (c.op !== op) el.style.opacity = c.op = op;
+        if (op === '0.000' && c.vis === 'hidden') return;
+        const vs = v < 0.003 ? 'hidden' : 'visible';
+        if (c.vis !== vs) el.style.visibility = c.vis = vs;
+        const tf = `translate3d(0, ${(-ph * 60).toFixed(1)}px, 0)`;
+        if (c.tf !== tf) el.style.transform = c.tf = tf;
+        const pe = v > 0.6 ? 'auto' : 'none';
+        if (c.pe !== pe) el.style.pointerEvents = c.pe = pe;
         const key = el.dataset.key;
         const on = v > 0.55;
         if (onRef.current[key] !== on) {

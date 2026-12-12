@@ -248,7 +248,7 @@ export default function Hero() {
     const tl = store.tl;
     // The preloader (ui/Intro.jsx) covers the start: the hero waits behind it, already settled.
     store.introT = 7;
-    if (!store.introDone) {
+    if (!store.introDone && !store.warming) {
       rootRef.current.visible = false; // it draws over everything, so keep it out of the opening scene
       return;
     }

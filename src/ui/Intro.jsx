@@ -11,7 +11,7 @@ import { PROFILE } from '../content.js';
  * outward toward the viewer and the panel dissolves into the hero scene.
  */
 const MIN_TIME = 2200; // ms: let the monogram form, never flash
-const GIVE_UP_AFTER = 9000; // ms: open the site even if something stalls
+const GIVE_UP_AFTER = 12000; // ms: open the site even if something stalls
 const EXIT_TIME = 1.25; // s: burst duration
 const MONOGRAM = 'KS';
 
@@ -177,15 +177,16 @@ export default function Intro() {
 
       // ---- progress: real milestones set the ceiling, time fills between them ----
       if (!finished.current) {
-        let target = Math.min(0.55, age / 3000);
+        let target = Math.min(0.4, age / 3000);
         const fontsIn = document.fonts?.status === 'loaded';
-        if (fontsIn) target = Math.max(target, 0.6);
+        if (fontsIn) target = Math.max(target, 0.45);
+        if (store.warming || store.warmP > 0) target = Math.max(target, 0.45 + 0.5 * store.warmP);
         if (store.sceneReady) target = 1;
         target = Math.min(target, age / MIN_TIME);
         shown += (target - shown) * (reduced ? 0.3 : 0.06);
         if (target === 1 && 1 - shown < 0.003) shown = 1;
 
-        const label = store.sceneReady ? 'Ready' : fontsIn ? 'Building the world' : 'Loading assets';
+        const label = store.sceneReady ? 'Ready' : store.warming ? 'Building the world' : fontsIn ? 'Preparing scene' : 'Loading assets';
         if (label !== lastStatus) {
           lastStatus = label;
           setStatus(label);

@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, Noise, Vignette, SMAA } from '@react-three/postprocessing';
@@ -39,6 +39,40 @@ function CameraRig() {
   return null;
 }
 
+/*
+ * Warm-up pass, hidden behind the preloader: fly the camera through the whole journey once.
+ * Every section's materials, light setups, textures and buffers get compiled and uploaded now,
+ * so scrolling later never freezes on a first-time shader compile.
+ */
+function Warmup() {
+  useEffect(() => {
+    let alive = true;
+    const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+    (async () => {
+      const t0 = performance.now();
+      while (alive && !store.ready && performance.now() - t0 < 3000) await nextFrame(); // hero particles
+      store.warming = true;
+      const steps = store.mobile ? 72 : 110; // fine enough to land inside every section's light setup
+      for (let i = 0; i <= steps && alive && !store.introDone; i++) {
+        store.off = store.target = i / steps;
+        store.warmP = i / steps;
+        await nextFrame();
+      }
+      store.off = store.target = 0;
+      store.warming = false;
+      store.warmP = 1;
+      await nextFrame();
+      await nextFrame();
+      if (alive) store.sceneReady = true;
+    })();
+    return () => {
+      alive = false;
+      store.warming = false;
+    };
+  }, []);
+  return null;
+}
+
 export default function World() {
   const mobile = store.mobile;
   return (
@@ -48,6 +82,7 @@ export default function World() {
       <ambientLight intensity={0.18} />
       <hemisphereLight args={['#c9c9d2', '#050505', 0.35]} />
       <CameraRig />
+      <Warmup />
       <Suspense fallback={null}>
         <Hero />
       </Suspense>

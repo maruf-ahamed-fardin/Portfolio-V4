@@ -312,14 +312,16 @@ function Monolith({ i, pos }) {
       }),
     []
   );
-  let frame = 0;
+  const lastDraw = useRef(-1);
 
   useFrame((s) => {
     const d = Math.abs(s.camera.position.z - pos.z);
     root.current.visible = d < 50;
     if (!root.current.visible) return;
     const t = s.clock.elapsedTime;
-    if (d < 32 && frame++ % 2 === 0) {
+    // screen UI redraws at 30 fps by the clock (was every other frame: 60-72 uploads/s on 120-144 Hz screens)
+    if (d < 32 && t - lastDraw.current >= 1 / 30 - 0.002) {
+      lastDraw.current = t;
       DRAW[i](ctx, t);
       tex.needsUpdate = true;
     }
