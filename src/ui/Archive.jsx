@@ -5,13 +5,10 @@ import { PROFILE, PROJECTS, CORE } from '../content.js';
 import Screen from './Screens.jsx';
 
 // What is behind the bento door at the end of the work carousel (sections/Work.jsx):
-// every project in one grid. It grows out of the point the door was clicked at.
+// every project in one grid of equal tiles. It grows out of the point the door was clicked at.
 
 export const ARCHIVE_COUNT = PROJECTS.length + CORE.length;
 const pad = (n) => String(n).padStart(2, '0');
-
-// bento sizes for the project tiles, in carousel order
-const SIZE = ['big', 'wide', '', '', 'wide'];
 
 // The door's two leaves share this face: a small bento of blank tiles.
 const FACE = ['a blue', 'b', 'c cream', 'd line', 'e purple', 'f'];
@@ -61,7 +58,7 @@ export default function Archive({ open, x, y, onClose }) {
 
         <div className="vault-grid">
           {PROJECTS.map((p, i) => (
-            <article className={`vt vt-shot ${SIZE[i] || ''}`} key={p.title + p.em} style={{ '--i': i }}>
+            <article className="vt vt-shot" key={p.title + p.em} style={{ '--i': i }}>
               <div className="vt-media">
                 <Screen index={i} />
               </div>

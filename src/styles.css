@@ -1324,7 +1324,7 @@ em {
   opacity: 0;
 }
 
-/* ---------- the archive: every project in one bento ---------- */
+/* ---------- the archive: every project in one even grid ---------- */
 /* Only the radius animates; the centre (where the door was clicked) must not slide. */
 @property --vr {
   syntax: '<length>';
@@ -1424,9 +1424,8 @@ em {
 }
 .vault-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: 232px;
-  grid-auto-flow: dense;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 290px;
   gap: 14px;
 }
 .vt {
@@ -1459,13 +1458,6 @@ em {
   transform: translateY(-6px);
   border-color: rgba(246, 238, 200, 0.45);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-.vt.big {
-  grid-column: span 2;
-  grid-row: span 2;
-}
-.vt.wide {
-  grid-column: span 2;
 }
 .vt-media {
   position: absolute;
@@ -1501,9 +1493,6 @@ em {
   font-size: 26px;
   line-height: 1;
 }
-.vt.big h3 {
-  font-size: clamp(34px, 3.4vw, 54px);
-}
 .vt-desc {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1513,10 +1502,6 @@ em {
   font-size: 13px;
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.74);
-}
-.vt.big .vt-desc {
-  -webkit-line-clamp: 3;
-  font-size: 14px;
 }
 .vt-stack {
   margin-top: 10px;
@@ -1530,7 +1515,6 @@ em {
   background: linear-gradient(160deg, #12409a, #10143e 75%);
 }
 .vt-commerce {
-  grid-column: span 2;
   background: linear-gradient(160deg, #5a4310, #10143e 70%);
 }
 .vt-glyph {
@@ -1558,7 +1542,6 @@ em {
   }
 }
 .vt-more {
-  grid-column: span 2;
   justify-content: space-between;
   padding: 20px;
   background: #f1ece0;
@@ -2488,17 +2471,15 @@ em {
     grid-auto-rows: 210px;
     gap: 10px;
   }
-  .vt.big {
-    grid-row: span 1;
+  /* nine tiles in two columns: the GitHub link closes the last row */
+  .vt-more {
+    grid-column: span 2;
   }
   /* shorter tiles: the shade starts higher so the copy never sits on the screen's own text */
   .vt-shot::after {
     background: linear-gradient(180deg, rgba(8, 10, 34, 0.25) 0%, rgba(8, 10, 34, 0.95) 34%, #080a22 60%);
   }
-  .vt-shot:not(.big):not(.wide) .vt-desc {
-    display: none;
-  }
-  .vt-core:not(.vt-commerce) .vt-desc {
+  .vt-desc {
     display: none;
   }
   .vt h3 {
