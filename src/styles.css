@@ -274,13 +274,29 @@ em {
   opacity: 0.6;
   filter: blur(1.5px);
 }
+/* a pool of light behind the figure, so the navy blazer separates from the navy page */
+.hero-halo {
+  position: absolute;
+  left: 50%;
+  bottom: -6vh;
+  width: min(74vh, 60vw);
+  height: 92vh;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(50% 42% at 50% 34%, rgba(126, 160, 255, 0.34), transparent 72%),
+    radial-gradient(60% 50% at 50% 78%, rgba(120, 96, 255, 0.22), transparent 75%);
+  pointer-events: none;
+}
 .hero-portrait {
   position: absolute;
   left: 50%;
   bottom: 0;
-  height: 80vh;
+  height: 84vh;
   transform: translateX(-50%);
-  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.5));
+  /* graded a touch cooler and deeper to sit in the palette; the foot melts into the page */
+  filter: contrast(1.04) saturate(0.94) brightness(0.97); /* no drop-shadow: the mask would crop it to a box */
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, rgba(0, 0, 0, 0.5) 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 72%, rgba(0, 0, 0, 0.5) 90%, transparent 100%);
   pointer-events: none;
   user-select: none;
 }
@@ -2433,8 +2449,13 @@ em {
   }
   .hero-portrait {
     height: auto;
-    width: min(104vw, 60vh);
-    bottom: 17vh;
+    width: min(96vw, 50vh);
+    bottom: 15vh;
+  }
+  .hero-halo {
+    bottom: 12vh;
+    width: 100vw;
+    height: 70vh;
   }
   .hero-move::after {
     content: '';

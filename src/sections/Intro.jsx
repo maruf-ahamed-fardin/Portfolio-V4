@@ -1,10 +1,12 @@
 import React from 'react';
 import portrait from '../assets/portrait.webp';
+import heroPortrait from '../assets/portrait-blazer.webp';
 import { PROFILE, PROJECTS, HERO, WHY, HIGHLIGHTS, ABOUT } from '../content.js';
 import { scrollToS } from '../lib/scroll.js';
 import Screen from '../ui/Screens.jsx';
 
 const src = portrait.src ?? portrait;
+const heroSrc = heroPortrait.src ?? heroPortrait;
 
 // Where each nav link lands on the timeline (see the ranges in components/App.jsx)
 const NAV = [
@@ -48,7 +50,8 @@ export function Hero() {
           </div>
         </div>
 
-        <img className="hero-portrait" src={src} alt={PROFILE.name} />
+        <div className="hero-halo" />
+        <img className="hero-portrait" src={heroSrc} alt={PROFILE.name} />
 
         <div className="hero-copy">
           <p className="mono">{HERO.hello}</p>
