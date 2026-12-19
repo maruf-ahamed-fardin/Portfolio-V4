@@ -248,31 +248,21 @@ em {
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 .strip-track {
-  display: flex;
-  gap: 3vw;
-  width: max-content;
-  padding-top: 3vh;
-  animation: strip 48s linear infinite;
+  position: relative;
+  height: 100%;
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
 }
-@keyframes strip {
-  to {
-    transform: translateX(calc(-50% - 1.5vw));
-  }
-}
+/* placed and bent every frame by useCurvedStrip (sections/Intro.jsx) */
 .strip-card {
-  flex: none;
-  width: 27vw;
-  opacity: 0.9;
+  position: absolute;
+  left: 50%;
+  top: 4vh;
+  width: 17vw;
+  margin-left: -8.5vw;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   border-radius: 8px;
-}
-.strip-card:nth-child(3n + 1) {
-  transform: translateY(3vh) scale(0.94);
-}
-.strip-card:nth-child(3n + 2) {
-  transform: translateY(-1vh) scale(0.8);
-  opacity: 0.6;
-  filter: blur(1.5px);
+  will-change: transform;
 }
 /* a pool of light behind the figure, so the navy blazer separates from the navy page */
 .hero-halo {
@@ -2428,7 +2418,8 @@ em {
     height: 26vh;
   }
   .strip-card {
-    width: 56vw;
+    width: 44vw;
+    margin-left: -22vw;
   }
   .hero-portrait {
     height: auto;
@@ -2798,7 +2789,6 @@ em {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .strip-track,
   .vt-glyph i,
   .mv-wave i {
     animation: none;

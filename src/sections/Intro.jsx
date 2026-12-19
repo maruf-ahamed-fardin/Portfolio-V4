@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import portrait from '../assets/portrait.webp';
 import heroPortrait from '../assets/portrait-blazer.webp';
 import { PROFILE, PROJECTS, HERO, WHY, HIGHLIGHTS, ABOUT } from '../content.js';
@@ -18,8 +18,46 @@ const NAV = [
   ['Contact', 32],
 ];
 
+// Bends the hero strip into a curve: every card is placed by how far it sits from the
+// centre, so the ones at the edges turn in, come forward and dip, like a curved screen.
+function useCurvedStrip(ref) {
+  useEffect(() => {
+    const track = ref.current;
+    if (!track) return;
+    const cards = [...track.children];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf;
+    let last = performance.now();
+    let offset = 0;
+    const tick = (now) => {
+      const dt = Math.min(now - last, 64);
+      last = now;
+      const w = cards[0].offsetWidth;
+      const half = track.clientWidth / 2;
+      const step = w * 1.1;
+      const total = step * cards.length;
+      if (!still) offset = (offset + dt * (step / 9600)) % total; // one card every ~9.6s
+      cards.forEach((c, i) => {
+        let x = (((i * step - offset) % total) + total) % total;
+        if (x > total / 2) x -= total;
+        const t = Math.max(-1.4, Math.min(1.4, x / half));
+        const a = Math.abs(t);
+        c.style.transform =
+          `translate3d(${x.toFixed(1)}px, ${(a * a * 4.5).toFixed(2)}vh, ${(a * a * 9).toFixed(2)}vw) ` +
+          `rotateY(${(-t * 30).toFixed(2)}deg) rotateZ(${(t * 4).toFixed(2)}deg)`;
+        c.style.opacity = (1 - Math.max(0, a - 0.75) * 1.6).toFixed(3);
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ref]);
+}
+
 export function Hero() {
   const strip = [...PROJECTS, ...PROJECTS];
+  const trackRef = useRef(null);
+  useCurvedStrip(trackRef);
   return (
     <section className="layer hero" data-from="0" data-to="1.3">
       <div className="hero-move">
@@ -41,7 +79,7 @@ export function Hero() {
         </nav>
 
         <div className="strip" aria-hidden="true">
-          <div className="strip-track">
+          <div className="strip-track" ref={trackRef}>
             {strip.map((p, i) => (
               <div className="strip-card" key={i}>
                 <Screen index={i % PROJECTS.length} />
